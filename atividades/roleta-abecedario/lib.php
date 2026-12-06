@@ -8,11 +8,23 @@
 //  A resposta completa nunca vai para o navegador antes de a
 //  palavra ser descoberta: só as letras já reveladas.
 //
-//  Usa o login, a sessão e a conexão do Gamifica sem alterá-los.
-//  Grava somente em tabelas com o prefixo roleta_.
+//  Acesso: ver RL_REQUIRE_LOGIN logo abaixo. Nesta fase o jogo abre
+//  direto, sem login. Usa a sessão e a conexão do Gamifica sem
+//  alterá-las e grava somente em tabelas com o prefixo roleta_.
 // ============================================================
 
-const RL_VERSION = '0.4.0';          // mude para invalidar o cache dos arquivos js/css
+const RL_VERSION = '0.4.1';          // mude para invalidar o cache dos arquivos js/css
+
+// ── Acesso ───────────────────────────────────────────────────
+// false = acesso direto, sem login (fase de demonstração): cada navegador é um visitante anônimo.
+// true  = exige login no Gamifica: aluno joga e pontua; professor joga no modo do professor.
+const RL_REQUIRE_LOGIN = false;
+
+// Visitante anônimo: um número sorteado, guardado em um cookie assinado. Não guarda nome nem dado pessoal.
+const RL_VISITOR_COOKIE = 'roleta_visitante';
+const RL_VISITOR_MIN    = 2000000000;    // acima de qualquer id de usuário do Gamifica: nunca se confundem
+const RL_VISITOR_MAX    = 4294967295;    // limite da coluna aluno_id (INT UNSIGNED)
+const RL_VISITOR_DAYS   = 180;
 
 // ── Pontuação: só existe ganho, nunca perda ──────────────────
 const RL_POINTS_TYPED  = 10;         // por posição revelada pela letra que o aluno digitou
@@ -49,7 +61,7 @@ class RlError extends RuntimeException
 }
 
 // ============================================================
-//  Ligação com o Gamifica (sessão, usuário, CSRF, banco)
+//  Sessão, usuário, CSRF e banco (do Gamifica, quando ele está presente)
 // ============================================================
 
 /** Raiz do Gamifica: duas pastas acima desta. */
@@ -58,14 +70,31 @@ function rl_root(): string { return dirname(__DIR__, 2); }
 /** O Gamifica está instalado onde se espera? */
 function rl_has_gamifica(): bool { return is_file(rl_root() . '/includes/bootstrap.php'); }
 
-/** Carrega o bootstrap do Gamifica (sessão, banco e funções de apoio). */
+/**
+ * Prepara sessão e banco.
+ * Dentro do Gamifica, usa o bootstrap dele (sem alterar nada). Fora dele, só funciona no
+ * acesso sem login: abre uma sessão própria e a conexão vem de config.local.php.
+ */
 function rl_bootstrap(): void
 {
-    if (!rl_has_gamifica()) {
+    if (rl_has_gamifica()) {
+        require_once rl_root() . '/includes/bootstrap.php';
+    } elseif (RL_REQUIRE_LOGIN) {
         throw new RlError('O Gamifica não foi encontrado. Esta pasta deve ficar em atividades/roleta-abecedario/, dentro da pasta do Gamifica.', 500);
     }
-    require_once rl_root() . '/includes/bootstrap.php';
-    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_name('roleta_sessao');
+        session_set_cookie_params(['lifetime' => 0, 'path' => rl_cookie_path(), 'secure' => rl_is_https(), 'httponly' => true, 'samesite' => 'Lax']);
+        session_start();
+    }
+}
+
+function rl_is_https(): bool { return !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'; }
+
+/** Caminho da pasta do jogo no site: os cookies do jogo valem só dentro dela. */
+function rl_cookie_path(): string
+{
+    return rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/'))), '/') . '/';
 }
 
 // As funções abaixo usam as do Gamifica quando existem; senão, leem a sessão.
@@ -105,13 +134,6 @@ function rl_require(array $roles): void
     }
 }
 
-/** API: exige login com um dos perfis; sem isso, responde 401 ou 403 em JSON. */
-function rl_require_api(array $roles): void
-{
-    if (rl_user_id() <= 0) throw new RlError('Sua sessão terminou. Entre de novo no Gamifica.', 401);
-    if (!in_array(rl_role(), $roles, true)) throw new RlError('Seu perfil não tem acesso a este jogo.', 403);
-}
-
 /** Quem não é aluno joga no modo do professor: nada é gravado como pontuação de aluno. */
 function rl_is_board(): bool { return rl_role() !== 'aluno'; }
 
@@ -123,13 +145,98 @@ function rl_first_name(string $name): string
     return $first !== '' ? mb_convert_case($first, MB_CASE_TITLE, 'UTF-8') : 'Jogador(a)';
 }
 
-/** Conexão do Gamifica (PDO). O jogo não tem configuração de banco própria. */
+/**
+ * Conexão com o banco (PDO).
+ * Dentro do Gamifica usa a conexão dele. Fora, lê config.local.php (copie de config.exemplo.php).
+ */
 function rl_db(): PDO
 {
-    if (!function_exists('db')) throw new RlError('A conexão com o banco do Gamifica não está disponível.', 500);
-    $pdo = db();
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    return $pdo;
+    static $own = null;
+    if (function_exists('db')) {
+        $pdo = db();
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        return $pdo;
+    }
+    if ($own) return $own;
+    if (RL_REQUIRE_LOGIN) throw new RlError('A conexão com o banco do Gamifica não está disponível.', 500);
+    $file = __DIR__ . '/config.local.php';
+    if (!is_file($file)) {
+        throw new RlError('Falta a conexão com o banco. Copie config.exemplo.php para config.local.php e preencha os dados do banco.', 500);
+    }
+    $c = require $file;
+    if (!is_array($c) || empty($c['banco']) || !isset($c['usuario'])) throw new RlError('O arquivo config.local.php está incompleto.', 500);
+    $dsn = 'mysql:host=' . ($c['host'] ?? 'localhost') . ';dbname=' . $c['banco'] . ';charset=utf8mb4';
+    if (!empty($c['porta'])) $dsn .= ';port=' . (int)$c['porta'];
+    $own = new PDO($dsn, (string)$c['usuario'], (string)($c['senha'] ?? ''), [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+    return $own;
+}
+
+/** De onde vem a conexão: 'gamifica' ou 'propria'. */
+function rl_db_source(): string { return function_exists('db') ? 'gamifica' : 'propria'; }
+
+/** Segredo que assina o cookie do visitante. É criado sozinho, uma vez, na tabela roleta_config. */
+function rl_visitor_secret(PDO $pdo): string
+{
+    $read = $pdo->prepare('SELECT valor FROM roleta_config WHERE chave = ?');
+    $read->execute(['segredo_visitante']);
+    $raw = $read->fetchColumn();
+    if ($raw === false) {
+        $st = $pdo->prepare('INSERT IGNORE INTO roleta_config (chave, valor) VALUES (?, ?)');
+        $st->execute(['segredo_visitante', json_encode(bin2hex(random_bytes(32)))]);
+        $read->execute(['segredo_visitante']);
+        $raw = $read->fetchColumn();
+    }
+    $secret = json_decode((string)$raw, true);
+    if (!is_string($secret) || strlen($secret) < 32) throw new RlError('Não foi possível preparar o acesso de visitante.', 500);
+    return $secret;
+}
+
+/**
+ * Número do visitante anônimo deste navegador.
+ * O cookie leva o número e uma assinatura: trocar o número à mão não dá acesso à partida de outra pessoa.
+ * Deve ser chamada antes de a página enviar qualquer conteúdo (pode criar o cookie).
+ */
+function rl_visitor_id(PDO $pdo): int
+{
+    static $id = 0;
+    if ($id > 0) return $id;
+    $secret = rl_visitor_secret($pdo);
+    $raw = (string)($_COOKIE[RL_VISITOR_COOKIE] ?? '');
+    if (preg_match('/^(\d{10})\.([a-f0-9]{64})$/', $raw, $m)
+        && (int)$m[1] >= RL_VISITOR_MIN && (int)$m[1] <= RL_VISITOR_MAX
+        && hash_equals(hash_hmac('sha256', $m[1], $secret), $m[2])) {
+        return $id = (int)$m[1];
+    }
+    $id = random_int(RL_VISITOR_MIN, RL_VISITOR_MAX);
+    $value = $id . '.' . hash_hmac('sha256', (string)$id, $secret);
+    if (!headers_sent()) {
+        setcookie(RL_VISITOR_COOKIE, $value, [
+            'expires' => time() + RL_VISITOR_DAYS * 86400, 'path' => rl_cookie_path(),
+            'secure' => rl_is_https(), 'httponly' => true, 'samesite' => 'Lax',
+        ]);
+    }
+    $_COOKIE[RL_VISITOR_COOKIE] = $value;
+    return $id;
+}
+
+/**
+ * Quem está jogando.
+ * Sem login: visitante anônimo deste navegador. Com login: o usuário do Gamifica
+ * (erro 401 sem sessão, 403 com perfil não permitido).
+ * @return array{id:int,board:bool,name:string,visitor:bool}
+ */
+function rl_player(PDO $pdo): array
+{
+    if (!RL_REQUIRE_LOGIN) {
+        return ['id' => rl_visitor_id($pdo), 'board' => false, 'name' => 'Visitante', 'visitor' => true];
+    }
+    if (rl_user_id() <= 0) throw new RlError('Sua sessão terminou. Entre de novo no Gamifica.', 401);
+    if (!in_array(rl_role(), RL_PLAY_ROLES, true)) throw new RlError('Seu perfil não tem acesso a este jogo.', 403);
+    return ['id' => rl_user_id(), 'board' => rl_is_board(), 'name' => rl_first_name(rl_name()), 'visitor' => false];
 }
 
 /** Escapa texto para HTML. */

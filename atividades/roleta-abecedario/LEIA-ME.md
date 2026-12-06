@@ -8,6 +8,9 @@ Situação: **fase 4 de 6** (jogo completo: 4 áreas, API, rodada e pontuação)
 
 ## Decisões registradas
 
+- **Acesso sem login (demonstração):** nesta fase o jogo abre direto, sem login. Cada navegador é
+  um visitante anônimo. A chave fica em `lib.php` (`RL_REQUIRE_LOGIN = false`); com `true`, o jogo
+  volta a exigir o login do Gamifica (esse caminho continua pronto e testado).
 - **Ano livre (demonstração):** nesta versão o aluno escolhe qualquer ano, do 1º ao 9º, na lista.
   O jogo não trava a escolha no ano da turma. Isso é proposital, para demonstração, e pode ser
   mudado depois.
@@ -23,8 +26,25 @@ Situação: **fase 4 de 6** (jogo completo: 4 áreas, API, rodada e pontuação)
 ## Fase 4: o jogo completo
 
 Endereço do jogo: `https://SEU-SITE/atividades/roleta-abecedario/` (abre `index.php`).
-É preciso estar logado no Gamifica. Aluno joga e pontua. Professor, coordenador e admin jogam no
-**modo do professor**: tudo funciona igual, mas nada é gravado como pontuação de aluno.
+**Não precisa de login:** o endereço abre direto no jogo.
+
+### Acesso sem login: como funciona
+
+- Cada navegador recebe um **número de visitante** sorteado, guardado em um cookie do jogo
+  (`roleta_visitante`, válido por 180 dias e só dentro da pasta do jogo). O cookie não tem nome,
+  e-mail nem outro dado pessoal.
+- O número vai com uma assinatura: trocar o número à mão não dá acesso à partida de outra pessoa.
+  O segredo da assinatura é criado sozinho, na primeira visita, na tabela `roleta_config`
+  (chave `segredo_visitante`). Não apague essa linha: os visitantes perderiam o progresso.
+- O progresso e os pontos ficam ligados a esse número, nas tabelas `roleta_`. Em outro computador,
+  em outro navegador ou depois de limpar os cookies, o visitante começa do zero.
+- Os números de visitante começam em 2 bilhões, bem acima dos ids de usuário do Gamifica: um
+  visitante nunca se confunde com um aluno.
+- O servidor continua no comando: a resposta fica escondida e todo POST exige o token da sessão.
+- Como não há login, qualquer pessoa com o endereço joga. Para a demonstração isso é o esperado;
+  para uso com alunos e relatório por turma, o login volta (`RL_REQUIRE_LOGIN = true` em `lib.php`).
+  Com login, aluno joga e pontua, e professor, coordenador e admin jogam no modo do professor
+  (nada é gravado como pontuação de aluno).
 
 ### Como publicar (só cPanel e phpMyAdmin)
 
@@ -34,14 +54,22 @@ Endereço do jogo: `https://SEU-SITE/atividades/roleta-abecedario/` (abre `index
 2. **Arquivos**: no Gerenciador de Arquivos do cPanel, entre na pasta do Gamifica, depois em
    `atividades/`, e envie a pasta `roleta-abecedario` inteira (pode enviar um .zip e usar "Extrair").
    Se a pasta já existe das fases anteriores, substitua os arquivos.
-3. **Conferência**: entre no Gamifica como professor e abra
-   `https://SEU-SITE/atividades/roleta-abecedario/diagnostico.php`. A página só lê: confere PHP,
-   arquivos, tabelas e conteúdo, e diz o que falta.
+3. **Conferência**: abra `https://SEU-SITE/atividades/roleta-abecedario/diagnostico.php`.
+   A página só lê: confere PHP, arquivos, conexão, tabelas e conteúdo, e diz o que falta.
 4. **Jogar**: abra `https://SEU-SITE/atividades/roleta-abecedario/`.
 
-O jogo não tem arquivo de configuração nem senha de banco: usa o login, a sessão e a conexão do
-Gamifica (`includes/bootstrap.php`), sem alterar nenhum arquivo dele. O jogo ainda não aparece no
-menu do Gamifica (isso fica para a fase 6, com aprovação).
+### Conexão com o banco
+
+- **Pasta dentro do Gamifica** (`atividades/roleta-abecedario/`): o jogo usa a sessão e a conexão
+  do Gamifica (`includes/bootstrap.php`), sem alterar nenhum arquivo dele. Não há nada para
+  configurar.
+- **Pasta fora do Gamifica** (por exemplo, em um site só de demonstração): copie
+  `config.exemplo.php` com o nome `config.local.php`, na mesma pasta, e preencha host, nome do
+  banco, usuário e senha (os dados de "Bancos de dados MySQL" do cPanel). Importe os dois arquivos
+  `.sql` nesse banco. O `config.local.php` não vai para o repositório e não abre pelo navegador.
+  Esse modo só existe no acesso sem login.
+
+O jogo ainda não aparece no menu do Gamifica (isso fica para a fase 6, com aprovação).
 
 ### Como se joga
 
@@ -78,8 +106,9 @@ Rede antes de a palavra ser descoberta**. Recarregar a página volta ao mesmo po
 | `api.php?acao=arriscar` | POST | confere o palpite, sem ligar para acento e maiúscula |
 | `api.php?acao=abandonar` | POST | deixa a palavra para depois |
 
-Toda ação exige login e perfil permitido. Todo POST exige o token CSRF da sessão. As consultas usam
-comandos preparados e a página escapa tudo o que mostra.
+Cada ação vale para o visitante deste navegador (ou para o usuário logado, quando o login está
+exigido). Todo POST exige o token CSRF da sessão. As consultas usam comandos preparados e a página
+escapa tudo o que mostra.
 
 ### O que foi testado e o que não foi
 
@@ -97,12 +126,18 @@ imitação mínima do Gamifica (sessão, perfil, CSRF e conexão):
 - Pedidos simultâneos: 20 giros ao mesmo tempo do mesmo aluno (só um vale) e 30 alunos começando
   juntos (uma partida para cada).
 - Sem rolagem em 1920×1080, 1366×768, 1280×720 e 1024×768; áreas empilhadas no celular.
-- Acesso: sem login, perfil não permitido, POST sem token e `lib.php` aberto direto são recusados.
+- Acesso sem login: o jogo abre direto; cookie adulterado vira visitante novo, sem entrar na
+  partida de ninguém; dois navegadores são dois visitantes; POST sem token é recusado; `lib.php` e
+  `config.local.php` não abrem pelo navegador. A rodada inteira foi repetida sem login.
+- Com `RL_REQUIRE_LOGIN = true`: sem login o jogo manda para o login e a API responde 401; a
+  rodada inteira foi repetida com login.
+- Pasta fora do Gamifica: sem `config.local.php` aparece o aviso do que falta; com ele, o jogo roda.
 
 Não foi possível testar aqui, e vale conferir no servidor de verdade:
 
-- o **Gamifica real** (login do Google, sessão em MySQL e as funções de apoio): o código do Gamifica
-  não está neste repositório;
+- o **Gamifica real** (sessão em MySQL, conexão e, quando o login voltar, o login do Google): o
+  código do Gamifica não está neste repositório. Em especial, se o `includes/bootstrap.php` de
+  verdade mandar quem não está logado para o login, o acesso direto não abre: nesse caso me avise;
 - **PHP 8.2 e MySQL 8.0** da HostGator (o teste usou PHP 8.3 e MariaDB 10.11);
 - o **som de verdade** (o navegador de teste não tem saída de áudio), a leitura da dica em voz alta
   e a lousa digital da escola.
@@ -116,8 +151,14 @@ Não foi possível testar aqui, e vale conferir no servidor de verdade:
   pontos daquela tentativa não são guardados; a palavra volta a ser sorteada depois.
 - **Modo do professor.** Para não repetir palavra na mesma aula, a palavra concluída só volta ao
   sorteio depois de 12 horas (`RL_BOARD_MEMORY_HOURS` em `lib.php`). O modo lousa em tela cheia é da fase 5.
-- **Calibração.** `prototipo.html` continua aberta sem login nesta fase; na fase 5 passa a exigir
-  login de professor.
+- **Sem login não há turma.** O relatório por turma e o XP dependem de saber quem é o aluno. Com o
+  acesso direto, os pontos pertencem ao visitante do navegador.
+- **Uso aberto.** Sem login, cada visita cria registros nas tabelas `roleta_partidas` e
+  `roleta_melhores`. Para uma demonstração isso é pouco; em um endereço muito divulgado, vale ligar
+  o login.
+- **Diagnóstico aberto.** No acesso sem login, `diagnostico.php` abre para qualquer pessoa, mas sem
+  a versão do PHP e sem a lista de respostas.
+- **Calibração.** `prototipo.html` continua aberta sem login nesta fase.
 
 ## Fase 3: banco e conteúdo
 
@@ -238,7 +279,8 @@ em sites de certos países. Não atualize sem revisar.
 ```
 index.php           página do jogo (4 áreas)
 api.php             API da partida (JSON)
-lib.php             regras da partida no servidor e ligação com o Gamifica
+lib.php             regras da partida no servidor, acesso (com ou sem login) e conexão
+config.exemplo.php  modelo da conexão própria (só para pasta fora do Gamifica)
 diagnostico.php     conferência da instalação (professor)
 prototipo.html      página de calibração (guardada para o professor)
 sql/                roleta_tabelas.sql · roleta_conteudo.sql · conteudo_fonte.txt

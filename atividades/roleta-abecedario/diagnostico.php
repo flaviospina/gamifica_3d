@@ -3,8 +3,10 @@
 //  atividades/roleta-abecedario/diagnostico.php
 //  Roleta do Abecedário: conferência da instalação.
 //
-//  Só para professor, coordenador e admin. Apenas lê: não cria,
-//  não altera e não apaga nada.
+//  Apenas lê: não cria, não altera e não apaga nada.
+//  Com login exigido (RL_REQUIRE_LOGIN), só professor, coordenador
+//  e admin abrem esta página. No acesso sem login ela fica aberta,
+//  mas sem detalhes do servidor nem a lista de respostas.
 // ============================================================
 require_once __DIR__ . '/lib.php';
 
@@ -19,44 +21,58 @@ function rl_check(array &$checks, string $state, string $title, string $detail =
 }
 
 $gamifica = rl_has_gamifica();
-if ($gamifica) {
+$ready = true;
+try {
     rl_bootstrap();
-    rl_require(RL_STAFF_ROLES);
+} catch (RlError $e) {
+    $ready = false;
+    rl_check($checks, 'erro', 'Instalação', $e->getMessage());
 }
+if ($ready && RL_REQUIRE_LOGIN) rl_require(RL_STAFF_ROLES);
+// Detalhes só para a equipe (quando há login no Gamifica)
+$staff = $ready && $gamifica && rl_user_id() > 0 && in_array(rl_role(), RL_STAFF_ROLES, true);
 
-// ── Servidor (só para quem está logado: sem o Gamifica não há como conferir o perfil) ──
-if ($gamifica) {
-    rl_check($checks, version_compare(PHP_VERSION, '8.0.0', '>=') ? 'ok' : 'erro', 'PHP ' . PHP_VERSION, 'O jogo precisa do PHP 8.0 ou mais novo (o Gamifica usa o 8.2).');
+if ($ready) {
+    // ── Servidor ─────────────────────────────────────────────
+    rl_check($checks, version_compare(PHP_VERSION, '8.0.0', '>=') ? 'ok' : 'erro', $staff ? 'PHP ' . PHP_VERSION : 'Versão do PHP', 'O jogo precisa do PHP 8.0 ou mais novo (o Gamifica usa o 8.2).');
     rl_check($checks, extension_loaded('mbstring') ? 'ok' : 'erro', 'Extensão mbstring', 'Necessária para as letras com acento.');
     rl_check($checks, extension_loaded('pdo_mysql') ? 'ok' : 'erro', 'Extensão pdo_mysql', 'Conexão com o banco.');
-}
-rl_check($checks, $gamifica ? 'ok' : 'erro', 'Gamifica encontrado (includes/bootstrap.php)',
-    $gamifica ? 'Login, sessão e banco vêm do Gamifica. O jogo não tem arquivo de configuração próprio.'
-              : 'Esta pasta deve ficar em atividades/roleta-abecedario/, dentro da pasta do Gamifica.');
 
-if ($gamifica) {
-    $helpers = ['usuario_id', 'usuario_perfil', 'usuario_nome', 'csrf_token', 'csrf_valido', 'requer_perfil', 'db'];
-    $missing = array_values(array_filter($helpers, static fn(string $f): bool => !function_exists($f)));
-    if (in_array('db', $missing, true)) rl_check($checks, 'erro', 'Função db() do Gamifica', 'Sem ela o jogo não acessa o banco.');
-    elseif ($missing) rl_check($checks, 'aviso', 'Funções de apoio do Gamifica', 'Não encontradas: ' . implode(', ', $missing) . '. O jogo usa os dados da sessão no lugar delas.');
-    else rl_check($checks, 'ok', 'Funções de apoio do Gamifica', 'Sessão, perfil, CSRF e banco disponíveis.');
-}
+    // ── Acesso e conexão ─────────────────────────────────────
+    rl_check($checks, 'aviso', 'Acesso ao jogo', RL_REQUIRE_LOGIN
+        ? 'Com login no Gamifica: aluno joga e pontua; professor joga no modo do professor.'
+        : 'Direto, sem login (demonstração). Cada navegador é um visitante anônimo, guardado em um cookie do jogo. Para exigir login, mude RL_REQUIRE_LOGIN para true em lib.php.');
+    if ($gamifica) {
+        $helpers = ['usuario_id', 'usuario_perfil', 'usuario_nome', 'csrf_token', 'csrf_valido', 'requer_perfil', 'db'];
+        $missing = array_values(array_filter($helpers, static fn(string $f): bool => !function_exists($f)));
+        if (in_array('db', $missing, true)) rl_check($checks, RL_REQUIRE_LOGIN ? 'erro' : 'aviso', 'Função db() do Gamifica', 'Não encontrada. No acesso sem login o jogo usa config.local.php no lugar dela.');
+        elseif ($missing) rl_check($checks, 'aviso', 'Funções de apoio do Gamifica', 'Não encontradas: ' . implode(', ', $missing) . '. O jogo usa os dados da sessão no lugar delas.');
+        else rl_check($checks, 'ok', 'Gamifica encontrado', 'Sessão e banco vêm do Gamifica (includes/bootstrap.php). Nenhum arquivo dele é alterado.');
+    } else {
+        rl_check($checks, 'aviso', 'Jogo fora do Gamifica', 'A pasta não está dentro do Gamifica: o jogo usa sessão própria e a conexão de config.local.php.');
+    }
 
-// ── Arquivos ─────────────────────────────────────────────────
-if ($gamifica) {
-$files = ['index.php', 'api.php', 'lib.php', '.htaccess', 'css/base.css', 'css/roleta.css', 'css/jogo.css',
-    'js/config.js', 'js/fisica.js', 'js/roleta.js', 'js/botao.js', 'js/audio.js', 'js/api.js', 'js/painel.js', 'js/listas.js', 'js/confete.js', 'js/jogo.js',
-    'assets/vendor/sweetalert2/sweetalert2.min.js', 'assets/vendor/sweetalert2/sweetalert2.min.css',
-    'assets/fonts/inter-latin-700-normal.woff2', 'assets/fonts/fraunces-latin-700-normal.woff2'];
-$absent = array_values(array_filter($files, static fn(string $f): bool => !is_file(__DIR__ . '/' . $f)));
-rl_check($checks, $absent ? 'erro' : 'ok', 'Arquivos do jogo', $absent ? 'Faltam: ' . implode(', ', $absent) : count($files) . ' arquivos conferidos.');
+    // ── Arquivos ─────────────────────────────────────────────
+    $files = ['index.php', 'api.php', 'lib.php', '.htaccess', 'css/base.css', 'css/roleta.css', 'css/jogo.css',
+        'js/config.js', 'js/fisica.js', 'js/roleta.js', 'js/botao.js', 'js/audio.js', 'js/api.js', 'js/painel.js', 'js/listas.js', 'js/confete.js', 'js/jogo.js',
+        'assets/vendor/sweetalert2/sweetalert2.min.js', 'assets/vendor/sweetalert2/sweetalert2.min.css',
+        'assets/fonts/inter-latin-700-normal.woff2', 'assets/fonts/fraunces-latin-700-normal.woff2'];
+    $absent = array_values(array_filter($files, static fn(string $f): bool => !is_file(__DIR__ . '/' . $f)));
+    rl_check($checks, $absent ? 'erro' : 'ok', 'Arquivos do jogo', $absent ? 'Faltam: ' . implode(', ', $absent) : count($files) . ' arquivos conferidos.');
 }
 
 // ── Banco ────────────────────────────────────────────────────
 $tables = ['roleta_disciplinas', 'roleta_ano_disciplina', 'roleta_materias', 'roleta_palavras', 'roleta_partidas', 'roleta_melhores', 'roleta_config', 'roleta_importacoes'];
 $pdo = null;
-if ($gamifica && function_exists('db')) {
-    try { $pdo = rl_db(); } catch (Throwable $e) { rl_check($checks, 'erro', 'Conexão com o banco', 'O Gamifica não conseguiu conectar.'); }
+if ($ready) {
+    try {
+        $pdo = rl_db();
+        rl_check($checks, 'ok', 'Conexão com o banco', rl_db_source() === 'gamifica' ? 'Pela conexão do Gamifica.' : 'Pela conexão própria (config.local.php).');
+    } catch (RlError $e) {
+        rl_check($checks, 'erro', 'Conexão com o banco', $e->getMessage());
+    } catch (Throwable $e) {
+        rl_check($checks, 'erro', 'Conexão com o banco', 'Não foi possível conectar. Confira host, nome do banco, usuário e senha.');
+    }
 }
 if ($pdo) {
     $counts = []; $lost = [];
@@ -89,7 +105,8 @@ if ($pdo) {
             rl_check($checks, $unfit ? 'aviso' : 'ok', 'Palavras que cabem no painel (4 linhas de 14)',
                 $unfit ? 'Não cabem e ficam fora do sorteio: ' . implode(', ', array_slice($unfit, 0, 20)) : 'Todas cabem.');
             rl_check($checks, $given ? 'aviso' : 'ok', 'Resposta que aparece no nome da matéria',
-                $given ? count($given) . ' palavra(s) ficam fáceis demais, porque o nome da matéria está na tela: ' . implode('; ', array_slice($given, 0, 30)) . '.'
+                $given ? count($given) . ' palavra(s) ficam fáceis demais, porque o nome da matéria está na tela'
+                           . ($staff ? ': ' . implode('; ', array_slice($given, 0, 30)) . '.' : '. A lista aparece para o professor logado.')
                        : 'Nenhuma resposta é entregue pelo nome da matéria.');
         }
         $done = (int)$pdo->query("SELECT COUNT(*) FROM roleta_partidas WHERE etapa = 'concluida' AND lousa = 0")->fetchColumn();
@@ -97,9 +114,9 @@ if ($pdo) {
         rl_check($checks, 'ok', 'Calibração da roleta', rl_calibration($pdo) ? 'Há uma calibração salva na tabela roleta_config.' : 'Usando os valores aprovados de js/config.js.');
     }
 }
-if ($gamifica) {
+if ($ready) {
     rl_check($checks, 'aviso', 'XP do Gamifica', 'Ainda não ligado: os pontos ficam só nas tabelas roleta_, até a proposta de XP ser aprovada.');
-    rl_check($checks, 'aviso', 'Escolha do ano', 'Livre, para demonstração: o aluno pode jogar qualquer ano, do 1º ao 9º.');
+    rl_check($checks, 'aviso', 'Escolha do ano', 'Livre, para demonstração: qualquer ano, do 1º ao 9º, pode ser jogado.');
 }
 
 $labels = ['ok' => 'OK', 'aviso' => 'Aviso', 'erro' => 'Erro'];

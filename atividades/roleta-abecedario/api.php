@@ -11,8 +11,9 @@
 //  POST ?acao=arriscar   { palpite }  tenta a palavra inteira
 //  POST ?acao=abandonar  deixa a palavra atual para depois
 //
-//  Toda ação exige login e perfil permitido; todo POST exige o
-//  token CSRF da sessão (cabeçalho X-CSRF-Token).
+//  Quem joga: visitante anônimo deste navegador (acesso sem login)
+//  ou o usuário logado, conforme RL_REQUIRE_LOGIN em lib.php.
+//  Todo POST exige o token CSRF da sessão (cabeçalho X-CSRF-Token).
 // ============================================================
 require_once __DIR__ . '/lib.php';
 
@@ -40,13 +41,13 @@ function rl_body(): array
 
 try {
     rl_bootstrap();
-    rl_require_api(RL_PLAY_ROLES);
 
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $action = (string)($_GET['acao'] ?? '');
     $pdo    = rl_db();
-    $userId = rl_user_id();
-    $board  = rl_is_board();
+    $player = rl_player($pdo);          // visitante anônimo ou usuário logado, conforme RL_REQUIRE_LOGIN
+    $userId = $player['id'];
+    $board  = $player['board'];
 
     if ($method === 'GET') {
         if ($action === 'estado')   rl_send(['ok' => true] + rl_state($pdo, $userId, $board));

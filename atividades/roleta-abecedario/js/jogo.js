@@ -286,7 +286,8 @@ async function handleError(e) {
   if (!(e instanceof ApiError)) { console.error(e); await alerta({ icon: 'info', title: 'Algo não funcionou', text: 'Recarregue a página e tente de novo.', confirmButtonText: 'Entendi' }); return; }
   if (e.status === 401) {
     await alerta({ icon: 'info', title: 'Sua sessão terminou', text: 'Entre de novo no Gamifica para continuar. Seu progresso está guardado.', confirmButtonText: 'Entrar de novo', allowOutsideClick: false });
-    window.location.href = data.voltar; return;
+    if (data.voltar) window.location.href = data.voltar; else window.location.reload();
+    return;
   }
   if (e.status === 409 && 'partida' in e.data) {              // a tela estava atrasada: acerta pelo servidor
     game = e.data.partida; showGame(); say(e.message); return;

@@ -149,6 +149,9 @@ Em qualquer opção, **repetir a mesma palavra não gera XP**: só conta a prime
 6. A página de calibração fica guardada para o professor; os valores passam a ser salvos em
    `roleta_config` (tabela criada na fase 3, tela restrita na fase 5).
 7. `roleta_xp` não foi criada: só entra se a ligação com o XP for aprovada.
+8. Fase 4, acesso sem login: nesta fase o jogo abre direto. Cada navegador é um visitante anônimo
+   (cookie assinado, número acima de 2 bilhões). A chave `RL_REQUIRE_LOGIN` em `lib.php` liga o
+   login de novo. Fora do Gamifica, a conexão vem de `config.local.php`.
 
 ## 10. Fases
 

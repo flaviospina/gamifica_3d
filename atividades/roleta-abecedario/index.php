@@ -3,9 +3,11 @@
 //  atividades/roleta-abecedario/index.php
 //  Roleta do Abecedário: página do jogo (4 áreas).
 //
-//  Exige login no Gamifica. Aluno joga e pontua; professor,
-//  coordenador e admin jogam no modo do professor (nada é gravado
-//  como pontuação de aluno).
+//  Acesso (RL_REQUIRE_LOGIN em lib.php):
+//   · sem login (fase de demonstração): o jogo abre direto e cada
+//     navegador é um visitante anônimo;
+//   · com login: aluno joga e pontua; professor, coordenador e
+//     admin jogam no modo do professor.
 //
 //  A página recebe só o que já pode aparecer na tela: a resposta
 //  fica no servidor até a palavra ser descoberta.
@@ -47,33 +49,35 @@ try {
 } catch (RlError $e) {
     rl_notice_page('O jogo ainda não está instalado', $e->getMessage(), 500);
 }
-rl_require(RL_PLAY_ROLES);
-
-$userId = rl_user_id();
-$board  = rl_is_board();
+if (RL_REQUIRE_LOGIN) rl_require(RL_PLAY_ROLES);
 
 try {
-    $pdo   = rl_db();
-    $state = rl_state($pdo, $userId, $board);
-    $data  = [
+    $pdo    = rl_db();
+    $player = rl_player($pdo);           // sem login: cria o cookie do visitante (antes de enviar a página)
+    $userId = $player['id'];
+    $board  = $player['board'];
+    $state  = rl_state($pdo, $userId, $board);
+    $data   = [
         'versao'     => RL_VERSION,
         'api'        => 'api.php',
         'csrf'       => rl_csrf_token(),
-        'jogador'    => rl_first_name(rl_name()),
+        'jogador'    => $player['name'],
         'professor'  => $board,
-        'voltar'     => rl_base_url() . '/',
+        'visitante'  => $player['visitor'],
+        'voltar'     => $player['visitor'] ? null : rl_base_url() . '/',
         'catalogo'   => rl_catalog($pdo, $userId, $board),
         'partida'    => $state['partida'],
         'total'      => $state['total'],
         'calibracao' => rl_calibration($pdo),
         'pontos'     => ['digitada' => RL_POINTS_TYPED, 'roleta' => RL_POINTS_WHEEL, 'fechada' => RL_POINTS_CLOSED, 'concluir' => RL_POINTS_FINISH],
     ];
+} catch (RlError $e) {
+    if ($e->status === 401 || $e->status === 403) rl_require(RL_PLAY_ROLES);
+    rl_notice_page('O jogo ainda não está pronto', $e->getMessage(), 500);
 } catch (Throwable $e) {
     error_log('[roleta-abecedario] ' . get_class($e) . ': ' . $e->getMessage());
-    $message = $board
-        ? 'As tabelas do jogo não foram encontradas. Importe sql/roleta_tabelas.sql e sql/roleta_conteudo.sql pelo phpMyAdmin e abra diagnostico.php para conferir.'
-        : 'O jogo está sendo preparado. Avise o seu professor.';
-    rl_notice_page('O jogo ainda não está pronto', $message, 500);
+    rl_notice_page('O jogo ainda não está pronto',
+        'Não foi possível abrir o banco do jogo. Confira a conexão e se os arquivos sql/roleta_tabelas.sql e sql/roleta_conteudo.sql foram importados pelo phpMyAdmin. A página diagnostico.php mostra o que falta.', 500);
 }
 
 $v = rl_e(RL_VERSION);
@@ -93,9 +97,13 @@ $v = rl_e(RL_VERSION);
 <body class="pagina-jogo">
 
 <header class="topo">
+<?php if ($data['voltar'] !== null): ?>
   <a class="topo-voltar" href="<?= rl_e($data['voltar']) ?>"><span aria-hidden="true">←</span> Gamifica</a>
+<?php endif; ?>
   <h1 class="topo-titulo">Roleta do Abecedário</h1>
-<?php if ($board): ?>
+<?php if ($player['visitor']): ?>
+  <span class="topo-modo">Demonstração: acesso sem login</span>
+<?php elseif ($board): ?>
   <span class="topo-modo">Modo do professor: os pontos não são gravados</span>
 <?php endif; ?>
   <div class="topo-placar">
@@ -104,7 +112,9 @@ $v = rl_e(RL_VERSION);
     <span class="placar"><small>Seus pontos</small><b id="ptsTotal"><?= (int)$data['total'] ?></b></span>
 <?php endif; ?>
   </div>
+<?php if (!$player['visitor']): ?>
   <span class="topo-nome">Olá, <?= rl_e($data['jogador']) ?>!</span>
+<?php endif; ?>
   <button id="btnSom" class="botao mini claro" type="button" aria-pressed="false">Som ligado</button>
 </header>
 
