@@ -156,7 +156,7 @@ Em qualquer opção, **repetir a mesma palavra não gera XP**: só conta a prime
 | --- | --- | --- |
 | 1 | esta análise | aprovada |
 | 2 | `prototipo.html`: botão, força, pinos, haste, sons, SweetAlert2 | aprovada |
-| 3 | SQL das tabelas e conteúdo do 1º ao 9º ano | aguardando o seu ok |
-| 4 | jogo completo: 4 áreas, API, rodada, pontuação | |
+| 3 | SQL das tabelas e conteúdo do 1º ao 9º ano | aprovada |
+| 4 | jogo completo: 4 áreas, API, rodada, pontuação | aguardando o seu ok |
 | 5 | professor, CSV, relatório, modo lousa | |
 | 6 | revisão de segurança, menu (com o seu ok) e Pull Request | |

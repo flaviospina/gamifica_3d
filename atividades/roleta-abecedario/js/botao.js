@@ -53,6 +53,9 @@ export class SpinButton {
   /** Bloqueia (enquanto a roleta gira) ou libera o botão. */
   setLocked(v) { this.locked = !!v; this.button.classList.toggle('bloqueado', this.locked); this.button.setAttribute('aria-disabled', String(this.locked)); if (v) this._cancel(); }
 
+  /** Volta o medidor e o texto ao estado de espera (se o botão não estiver sendo segurado). */
+  idle() { if (!this.pressing) this._showIdle(); }
+
   _press(source) {
     this.pressing = true; this.source = source; this.t0 = performance.now();
     this.button.classList.add('pressionado');

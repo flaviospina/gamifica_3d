@@ -94,6 +94,13 @@ export class Wheel {
     this.slices.forEach((g, i) => g.classList.toggle('usada', this.used.has(i)));
   }
 
+  /** Deixa a roleta parada em uma letra (ao reabrir a página no meio da rodada). */
+  setLetter(index) {
+    if (this.spinning) return;
+    this.theta = (0.2 - index) * DELTA;   // um pouco fora do centro, longe dos pinos
+    this.rod = 0; this._draw();
+  }
+
   /** Letra sob a haste agora (0 = A). */
   get letter() { return letterAt(this.theta); }
 

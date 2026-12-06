@@ -4,7 +4,7 @@ Jogo novo e independente: o aluno gira uma roleta de A a Z e digita letras para 
 escondida. Tudo fica nesta pasta (`atividades/roleta-abecedario/`); nenhum arquivo do Gamifica ou
 dos outros jogos é alterado.
 
-Situação: **fase 3 de 6** (banco e conteúdo do 1º ao 9º ano). Plano completo em `docs/FASE1_ANALISE_E_PLANO.md`.
+Situação: **fase 4 de 6** (jogo completo: 4 áreas, API, rodada e pontuação). Plano completo em `docs/FASE1_ANALISE_E_PLANO.md`.
 
 ## Decisões registradas
 
@@ -19,6 +19,105 @@ Situação: **fase 3 de 6** (banco e conteúdo do 1º ao 9º ano). Plano complet
   (`prototipo.html`) fica guardada para o professor recalibrar se precisar; na fase 5 ela passa a
   exigir login de professor e a salvar os valores na tabela `roleta_config`.
 - **Visual:** mesma identidade dos outros jogos (navy, papel, verde e dourado; Fraunces e Inter).
+
+## Fase 4: o jogo completo
+
+Endereço do jogo: `https://SEU-SITE/atividades/roleta-abecedario/` (abre `index.php`).
+É preciso estar logado no Gamifica. Aluno joga e pontua. Professor, coordenador e admin jogam no
+**modo do professor**: tudo funciona igual, mas nada é gravado como pontuação de aluno.
+
+### Como publicar (só cPanel e phpMyAdmin)
+
+1. **Banco** (se ainda não fez na fase 3): importe `sql/roleta_tabelas.sql` e depois
+   `sql/roleta_conteudo.sql` pelo phpMyAdmin, como explicado em "Fase 3", logo abaixo.
+   A fase 4 não tem SQL novo.
+2. **Arquivos**: no Gerenciador de Arquivos do cPanel, entre na pasta do Gamifica, depois em
+   `atividades/`, e envie a pasta `roleta-abecedario` inteira (pode enviar um .zip e usar "Extrair").
+   Se a pasta já existe das fases anteriores, substitua os arquivos.
+3. **Conferência**: entre no Gamifica como professor e abra
+   `https://SEU-SITE/atividades/roleta-abecedario/diagnostico.php`. A página só lê: confere PHP,
+   arquivos, tabelas e conteúdo, e diz o que falta.
+4. **Jogar**: abra `https://SEU-SITE/atividades/roleta-abecedario/`.
+
+O jogo não tem arquivo de configuração nem senha de banco: usa o login, a sessão e a conexão do
+Gamifica (`includes/bootstrap.php`), sem alterar nenhum arquivo dele. O jogo ainda não aparece no
+menu do Gamifica (isso fica para a fase 6, com aprovação).
+
+### Como se joga
+
+1. Escolha **ano**, **disciplina** e **matéria**. O servidor sorteia uma palavra que o aluno ainda
+   não descobriu e mostra os quadros fechados e a dica.
+2. **Segure o botão GIRAR e solte.** Toque rápido (menos de 0,5 s) é giro fraco: não vale e nada é
+   registrado.
+3. A letra em que a roleta parar é a **letra bônus**: se existir na palavra, aparece em todas as
+   posições e vale 5 pontos por posição.
+4. O aluno **digita uma letra** (teclado do computador ou as letras da tela). Se existir, aparece em
+   todas as posições (com acento e cedilha) e vale 10 pontos por posição. Se não existir, nada se
+   perde: é só girar de novo. Letra já usada não gasta a jogada.
+5. **Arriscar a palavra** pode ser usado a qualquer momento. Errar não custa nada. Acertar vale
+   10 pontos por posição ainda fechada.
+6. Concluir a palavra vale mais 50 pontos. Fica guardada a **melhor pontuação** do aluno em cada
+   palavra: jogar de novo nunca diminui o que já foi conquistado.
+
+Não existe perda de pontos, de vez ou de vidas, nem fim de jogo.
+
+### Quem controla a partida
+
+O servidor (`lib.php` e `api.php`). Ele sorteia a palavra e a letra da roleta, confere a letra
+digitada, soma os pontos e guarda a etapa (aguardando giro ou aguardando letra). O navegador só
+recebe as letras já descobertas: **a resposta completa não aparece no código da página nem na aba
+Rede antes de a palavra ser descoberta**. Recarregar a página volta ao mesmo ponto, sem novo sorteio.
+
+| Ação da API | Método | O que faz |
+| --- | --- | --- |
+| `api.php?acao=estado` | GET | partida em andamento e total de pontos |
+| `api.php?acao=catalogo` | GET | anos, disciplinas e matérias com o progresso |
+| `api.php?acao=iniciar` | POST | sorteia a palavra da matéria |
+| `api.php?acao=girar` | POST | sorteia a letra da roleta (todas as letras ainda não usadas têm a mesma chance) |
+| `api.php?acao=letra` | POST | confere a letra digitada |
+| `api.php?acao=arriscar` | POST | confere o palpite, sem ligar para acento e maiúscula |
+| `api.php?acao=abandonar` | POST | deixa a palavra para depois |
+
+Toda ação exige login e perfil permitido. Todo POST exige o token CSRF da sessão. As consultas usam
+comandos preparados e a página escapa tudo o que mostra.
+
+### O que foi testado e o que não foi
+
+Testado aqui, em navegador automatizado (Chromium) e em um banco MariaDB de teste, com uma
+imitação mínima do Gamifica (sessão, perfil, CSRF e conexão):
+
+- 200 partidas simuladas direto nas regras do servidor: pontuação, etapas, letra repetida, palpite
+  certo e errado, letra bônus que completa a palavra, melhor pontuação que não diminui, modo do
+  professor sem gravação, e sorteio da roleta com as 26 letras em proporção parecida.
+- Rodada inteira na tela: giro fraco com o alerta e sem registro; giro com mouse, toque e barra de
+  espaço; letra com acento em várias posições; letra inexistente com tremida e incentivo; letra já
+  usada; palpite; vitória com painel piscando, confete e alerta; próxima palavra; troca de matéria
+  com confirmação; matéria completa e jogar de novo; recarregar no meio da rodada.
+- A resposta não apareceu em nenhuma resposta do servidor antes da descoberta.
+- Pedidos simultâneos: 20 giros ao mesmo tempo do mesmo aluno (só um vale) e 30 alunos começando
+  juntos (uma partida para cada).
+- Sem rolagem em 1920×1080, 1366×768, 1280×720 e 1024×768; áreas empilhadas no celular.
+- Acesso: sem login, perfil não permitido, POST sem token e `lib.php` aberto direto são recusados.
+
+Não foi possível testar aqui, e vale conferir no servidor de verdade:
+
+- o **Gamifica real** (login do Google, sessão em MySQL e as funções de apoio): o código do Gamifica
+  não está neste repositório;
+- **PHP 8.2 e MySQL 8.0** da HostGator (o teste usou PHP 8.3 e MariaDB 10.11);
+- o **som de verdade** (o navegador de teste não tem saída de áudio), a leitura da dica em voz alta
+  e a lousa digital da escola.
+
+### Pontos de atenção
+
+- **Respostas que aparecem no nome da matéria.** 20 palavras do conteúdo inicial ficam fáceis demais
+  porque o nome da matéria, que fica na tela, traz a própria resposta (por exemplo, NOITE na matéria
+  "Dia e noite"). A página `diagnostico.php` lista todas. A correção está proposta para antes da fase 5.
+- **Palavra deixada no meio.** Ao trocar de matéria no meio de uma palavra (com confirmação), os
+  pontos daquela tentativa não são guardados; a palavra volta a ser sorteada depois.
+- **Modo do professor.** Para não repetir palavra na mesma aula, a palavra concluída só volta ao
+  sorteio depois de 12 horas (`RL_BOARD_MEMORY_HOURS` em `lib.php`). O modo lousa em tela cheia é da fase 5.
+- **Calibração.** `prototipo.html` continua aberta sem login nesta fase; na fase 5 passa a exigir
+  login de professor.
 
 ## Fase 3: banco e conteúdo
 
@@ -137,15 +236,24 @@ em sites de certos países. Não atualize sem revisar.
 ## Arquivos
 
 ```
+index.php           página do jogo (4 áreas)
+api.php             API da partida (JSON)
+lib.php             regras da partida no servidor e ligação com o Gamifica
+diagnostico.php     conferência da instalação (professor)
 prototipo.html      página de calibração (guardada para o professor)
 sql/                roleta_tabelas.sql · roleta_conteudo.sql · conteudo_fonte.txt
 .htaccess           política de segurança só desta pasta (tudo local) e cache
-css/                base.css (fontes, cores, botões) · roleta.css · prototipo.css
+css/                base.css (fontes, cores, botões) · roleta.css · jogo.css · prototipo.css
 js/config.js        constantes de calibração
 js/fisica.js        simulação da roleta e planejamento do giro
 js/roleta.js        roleta em SVG, pinos e haste
 js/botao.js         botão GIRAR (mouse, toque e barra de espaço)
 js/audio.js         sons
+js/api.js           conversa com o servidor
+js/painel.js        painel da palavra (4 linhas de 14 quadros)
+js/listas.js        listas de ano, disciplina e matéria
+js/confete.js       confete da vitória
+js/jogo.js          a rodada: liga as 4 áreas
 js/prototipo.js     página de calibração
 assets/             sweetalert2, fontes, áudio
 tools/              teste dos giros · gerador e validador do SQL de conteúdo
