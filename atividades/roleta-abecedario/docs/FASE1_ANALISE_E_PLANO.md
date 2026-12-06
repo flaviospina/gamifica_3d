@@ -139,13 +139,24 @@ Em qualquer opção, **repetir a mesma palavra não gera XP**: só conta a prime
 4. **Quem cadastra conteúdo**: qualquer professor pode criar matérias e palavras para todos, ou cada
    professor vê só as dele?
 
+## 9.1 Respostas e mudanças aprovadas
+
+1. XP: opção A até a fase 5 (pontos só nas tabelas `roleta_`).
+2. Ano: livre para o aluno nesta versão de demonstração.
+3. Visual: identidade navy e dourado dos outros jogos.
+4. Conteúdo: cadastrado pelo professor.
+5. Fase 3 ampliada: conteúdo do 1º ao 9º ano, em vez do piloto de 3º e 7º.
+6. A página de calibração fica guardada para o professor; os valores passam a ser salvos em
+   `roleta_config` (tabela criada na fase 3, tela restrita na fase 5).
+7. `roleta_xp` não foi criada: só entra se a ligação com o XP for aprovada.
+
 ## 10. Fases
 
 | Fase | Entrega | Situação |
 | --- | --- | --- |
-| 1 | esta análise | aguardando o seu ok |
-| 2 | `prototipo.html`: botão, força, pinos, haste, sons, SweetAlert2 | |
-| 3 | SQL das tabelas e conteúdo piloto (3º e 7º anos) | |
+| 1 | esta análise | aprovada |
+| 2 | `prototipo.html`: botão, força, pinos, haste, sons, SweetAlert2 | aprovada |
+| 3 | SQL das tabelas e conteúdo do 1º ao 9º ano | aguardando o seu ok |
 | 4 | jogo completo: 4 áreas, API, rodada, pontuação | |
 | 5 | professor, CSV, relatório, modo lousa | |
-| 6 | demais anos, revisão de segurança, menu (com o seu ok) e Pull Request | |
+| 6 | revisão de segurança, menu (com o seu ok) e Pull Request | |

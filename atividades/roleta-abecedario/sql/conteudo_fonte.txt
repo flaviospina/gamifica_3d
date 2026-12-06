@@ -1,0 +1,962 @@
+# ============================================================
+#  Roleta do Abecedário — conteúdo do 1º ao 9º ano (fonte)
+#  Deste arquivo o script tools/gerar_sql.mjs gera sql/roleta_conteudo.sql.
+#
+#  Formato:
+#    ## ano | disciplina | matéria
+#    RESPOSTA | dica
+#
+#  Regras conferidas pelo gerador:
+#    1º e 2º ano: uma palavra de 3 a 6 letras, dica curta
+#    3º ao 5º ano: até 10 letras
+#    6º ao 9º ano: termos e expressões curtas que caibam no painel (4 linhas de 14)
+#    a dica nunca contém a resposta
+#  Os temas seguem as unidades temáticas e os objetos de conhecimento da BNCC.
+# ============================================================
+
+# ───────────────────────── 1º ANO ─────────────────────────
+## 1 | lingua-portuguesa | Alfabeto e sons das letras
+VOGAL | A, E, I, O e U: cada uma é uma…
+LETRA | O alfabeto tem 26 delas.
+SOM | O que a gente ouve quando alguém fala.
+RIMA | Gato e pato combinam no final: isso é uma…
+NOME | Cada pessoa tem o seu e escreve no caderno.
+
+## 1 | lingua-portuguesa | Palavras do dia a dia
+BOLA | Brinquedo redondo que rola e pula.
+CASA | Lugar onde a gente mora.
+GATO | Bicho que faz miau.
+LIVRO | Tem páginas e histórias para ler.
+PATO | Ave que nada e faz quá-quá.
+
+## 1 | matematica | Números e contagem
+DOIS | Um mais um.
+CINCO | Quantos dedos tem uma mão.
+DEZ | Quantos dedos têm as duas mãos juntas.
+ZERO | Número que mostra que não há nada.
+DÚZIA | Doze ovos formam uma…
+
+## 1 | matematica | Figuras geométricas
+CUBO | Tem seis faces quadradas, como um dado.
+CONE | Forma da casquinha de sorvete.
+LADO | O quadrado tem quatro iguais.
+RETA | Linha que não faz curva.
+CANTO | Ponta onde dois lados se encontram.
+
+## 1 | ciencias | Corpo humano
+MÃO | Tem cinco dedos e serve para pegar.
+OLHO | Com ele a gente enxerga.
+NARIZ | Serve para respirar e sentir cheiros.
+DENTE | A gente escova depois de comer.
+PELE | Cobre o corpo inteiro.
+
+## 1 | ciencias | Dia e noite
+SOL | Estrela que ilumina o dia.
+LUA | Aparece no céu escuro e muda de forma.
+NOITE | Hora em que o céu fica escuro.
+MANHÃ | Começo do dia, quando acordamos.
+TARDE | Vem depois do almoço.
+
+## 1 | historia | Minha família
+MÃE | Mulher que tem filhos.
+PAI | Homem que tem filhos.
+AVÓ | Mãe da sua mãe ou do seu pai.
+IRMÃO | Filho dos mesmos pais que você.
+PRIMO | Filho do tio ou da tia.
+
+## 1 | historia | A escola
+SALA | Lugar da escola onde a turma estuda.
+AULA | Tempo em que a professora ensina.
+LÁPIS | Serve para escrever e pode ser apontado.
+PÁTIO | Espaço da escola para brincar no intervalo.
+TURMA | Grupo de alunos que estuda junto.
+
+## 1 | geografia | O lugar onde moro
+RUA | Caminho por onde passam carros e pessoas.
+BAIRRO | Parte da cidade onde ficam as casas vizinhas.
+PRAÇA | Lugar aberto com bancos e árvores.
+PONTE | Passagem construída sobre um rio.
+CIDADE | Lugar com muitas ruas, casas e lojas.
+
+## 1 | geografia | Paisagens e tempo
+RIO | Água doce que corre até o mar.
+MAR | Água salgada que banha a praia.
+CHUVA | Água que cai das nuvens.
+VENTO | Ar em movimento que balança as árvores.
+MORRO | Elevação de terra, menor que a montanha.
+
+## 1 | arte | Cores e formas
+AZUL | Cor do céu em dia claro.
+VERDE | Cor das folhas das árvores.
+TINTA | Líquido colorido usado para pintar.
+PINCEL | Tem cabo e pelos e espalha a cor no papel.
+LINHA | Risco comprido feito com o lápis.
+
+## 1 | arte | Sons e música
+VOZ | Com ela a gente fala e canta.
+RITMO | Batida que se repete na música.
+PALMA | Som de bater uma mão na outra.
+TAMBOR | Instrumento que se toca batendo.
+FLAUTA | Instrumento de sopro com furinhos.
+
+## 1 | educacao-fisica | Brincadeiras e jogos
+PIPA | Brinquedo de papel que voa preso a uma linha.
+PIÃO | Brinquedo que gira na ponta.
+CORDA | Serve para pular ou brincar de cabo de guerra.
+PIQUE | Brincadeira de correr para pegar o colega.
+RODA | Brincadeira de mãos dadas em círculo, cantando.
+
+## 1 | educacao-fisica | Movimentos do corpo
+PULAR | Tirar os dois pés do chão.
+CORRER | Ir bem depressa com as pernas.
+ANDAR | Ir de um lugar a outro dando passos.
+GIRAR | Dar voltas no mesmo lugar.
+ROLAR | Virar o corpo deitado pelo chão.
+
+# ───────────────────────── 2º ANO ─────────────────────────
+## 2 | lingua-portuguesa | Sílabas, frases e textos
+SÍLABA | Pedacinho da palavra: bo-la tem duas.
+FRASE | Conjunto de palavras com sentido completo.
+PONTO | Sinal que encerra o que foi escrito.
+TEXTO | Várias frases sobre um mesmo assunto.
+TÍTULO | Nome que vem no começo da história.
+
+## 2 | lingua-portuguesa | Histórias e leitura
+CONTO | História curta inventada.
+FADA | Personagem com varinha mágica.
+REI | Usa coroa e mora no castelo.
+LOBO | Animal que assusta os três porquinhos.
+FIM | Palavra que aparece quando a história acaba.
+
+## 2 | matematica | Somar e subtrair
+SOMA | Resultado de juntar quantidades.
+MAIS | Nome do sinal +.
+MENOS | Nome do sinal −.
+DOBRO | Duas vezes a mesma quantidade.
+METADE | Uma das duas partes iguais de um inteiro.
+
+## 2 | matematica | Medidas e tempo
+HORA | Tem sessenta minutos.
+DIA | Tem vinte e quatro horas.
+MÊS | Janeiro é o primeiro do ano.
+METRO | Unidade para medir comprimento.
+LITRO | Unidade para medir líquidos.
+
+## 2 | ciencias | Plantas
+RAIZ | Parte da planta que fica dentro da terra.
+FOLHA | Parte verde e fina da planta.
+FLOR | Parte colorida e perfumada da planta.
+FRUTO | Guarda as sementes da planta.
+CAULE | Sustenta a planta; na árvore é o tronco.
+
+## 2 | ciencias | Animais
+AVE | Animal com penas e bico.
+PEIXE | Vive na água e tem escamas.
+SAPO | Anfíbio que pula e coaxa.
+COBRA | Réptil sem pernas que rasteja.
+INSETO | Animal pequeno com seis patas.
+
+## 2 | historia | O tempo passa
+ONTEM | O dia antes de hoje.
+HOJE | O dia em que estamos.
+ANO | Tem doze meses.
+IDADE | Quanto tempo de vida uma pessoa tem.
+ANTIGO | Que existe há muito tempo.
+
+## 2 | historia | Vida em comunidade
+REGRA | Combinado que todos devem seguir.
+AMIGO | Pessoa de quem a gente gosta e em quem confia.
+FESTA | Reunião para comemorar.
+GRUPO | Várias pessoas reunidas.
+AJUDA | O que oferecemos a quem precisa.
+
+## 2 | geografia | Meios de transporte
+TREM | Anda sobre trilhos.
+BARCO | Transporte que navega na água.
+AVIÃO | Transporte que voa.
+ÔNIBUS | Leva muitos passageiros pelas ruas.
+METRÔ | Transporte rápido da cidade, muitas vezes debaixo da terra.
+
+## 2 | geografia | Orientação e localização
+MAPA | Desenho que representa um lugar visto de cima.
+NORTE | Direção para onde aponta a bússola.
+SUL | Direção oposta à que a bússola aponta.
+LESTE | Lado onde o Sol nasce.
+OESTE | Lado onde o Sol se põe.
+
+## 2 | arte | Dança e teatro
+DANÇA | Arte de mover o corpo no ritmo da música.
+PALCO | Lugar onde os artistas se apresentam.
+TEATRO | Arte de representar histórias para o público.
+ATOR | Pessoa que representa um personagem.
+PASSO | Cada movimento dos pés ao dançar.
+
+## 2 | arte | Desenho e pintura
+PAPEL | Folha onde a gente desenha.
+TELA | Tecido esticado onde o pintor trabalha.
+GIZ | Bastão para riscar a lousa ou o chão.
+COR | Vermelho, azul e amarelo: cada um é uma…
+FORMA | Círculo e quadrado: cada um é uma…
+
+## 2 | educacao-fisica | Jogos com bola
+GOL | Ponto do futebol.
+CHUTE | Bater na bola com o pé.
+PASSE | Mandar a bola para um colega.
+REDE | Fica presa na trave ou no meio da quadra.
+TIME | Grupo que joga junto.
+
+## 2 | educacao-fisica | Ginástica
+SALTO | Pulo dado na ginástica.
+PONTE | Posição com mãos e pés no chão e barriga para cima.
+ARCO | Aro que a ginasta gira e lança.
+FITA | Tira comprida que a ginasta balança no ar.
+PARADA | Ficar de cabeça para baixo, apoiado nas mãos.
+
+# ───────────────────────── 3º ANO ─────────────────────────
+## 3 | lingua-portuguesa | Classes de palavras
+SINGULAR | Indica um só: casa, e não casas.
+PLURAL | Indica mais de um: casas, livros.
+ADJETIVO | Palavra que dá qualidade ao nome: bonito, alto.
+FEMININO | Gênero de menina, gata e professora.
+MASCULINO | Gênero de menino, gato e professor.
+
+## 3 | lingua-portuguesa | Gêneros textuais
+CARTA | Texto enviado a alguém, com saudação e despedida.
+BILHETE | Recado curto escrito.
+RECEITA | Texto que ensina a preparar um prato.
+FÁBULA | História em que animais falam e que traz uma moral.
+POEMA | Texto em versos e estrofes.
+
+## 3 | matematica | Multiplicação e divisão
+VEZES | Nome do sinal ×.
+PRODUTO | Resultado da multiplicação.
+TABUADA | Lista das multiplicações de um número.
+DIVISÃO | Operação de repartir em partes iguais.
+RESTO | O que sobra quando a conta de repartir não é exata.
+
+## 3 | matematica | Sistema de numeração
+UNIDADE | Primeira ordem dos números.
+DEZENA | Grupo de dez.
+CENTENA | Grupo de cem.
+MILHAR | Grupo de mil.
+ALGARISMO | Cada símbolo de 0 a 9 usado para escrever números.
+
+## 3 | ciencias | Animais vertebrados
+MAMÍFERO | Animal que mama quando filhote.
+RÉPTIL | Jacaré e tartaruga pertencem a este grupo.
+ANFÍBIO | Sapo e rã pertencem a este grupo.
+ESQUELETO | Conjunto dos ossos do corpo.
+VÉRTEBRA | Cada osso da coluna.
+
+## 3 | ciencias | Luz e som
+SOMBRA | Parte escura formada quando um objeto barra a luz.
+ESPELHO | Superfície que reflete a imagem.
+ECO | Som que bate e volta.
+VIBRAÇÃO | Movimento rápido de vai e vem que produz som.
+OUVIDO | Órgão da audição.
+
+## 3 | historia | Patrimônio e memória
+MUSEU | Lugar que guarda objetos antigos e obras de arte.
+MEMÓRIA | Lembrança do que aconteceu.
+MONUMENTO | Construção feita para lembrar pessoas ou fatos.
+TRADIÇÃO | Costume passado de geração em geração.
+FOTO | Imagem que registra um momento.
+
+## 3 | historia | O município
+PREFEITO | Quem governa a cidade.
+MUNICÍPIO | Cidade junto com a sua zona rural.
+CÂMARA | Onde são feitas as leis da cidade.
+VEREADOR | Quem faz as leis da cidade.
+IMIGRANTE | Pessoa que vem morar em outro país.
+
+## 3 | geografia | Campo e cidade
+RURAL | Zona do campo.
+URBANO | Relativo à cidade.
+FAZENDA | Grande propriedade no campo.
+INDÚSTRIA | Lugar onde se fabricam produtos.
+COMÉRCIO | Atividade de comprar e vender.
+
+## 3 | geografia | Água e ambiente
+NASCENTE | Lugar onde o rio começa.
+POLUIÇÃO | Sujeira que estraga a água, o ar e o solo.
+LIXO | O que jogamos fora.
+RECICLAR | Transformar material usado em produto novo.
+ESGOTO | Água suja que sai das casas.
+
+## 3 | arte | Artes visuais
+ESCULTURA | Obra de arte em três dimensões.
+MOSAICO | Imagem feita com pedacinhos coloridos.
+COLAGEM | Técnica de colar papéis e figuras.
+RETRATO | Imagem do rosto de uma pessoa.
+ARGILA | Barro usado para modelar.
+
+## 3 | arte | Música
+MELODIA | Sequência de notas que a gente canta.
+VIOLÃO | Instrumento de seis cordas.
+PIANO | Instrumento de teclas pretas e brancas.
+CORAL | Grupo de pessoas que cantam juntas.
+PANDEIRO | Instrumento redondo com platinelas, usado no samba.
+
+## 3 | educacao-fisica | Jogos e brincadeiras populares
+AMARELINHA | Brincadeira de pular casas riscadas no chão.
+PETECA | Brinquedo de origem indígena rebatido com a mão.
+QUEIMADA | Jogo de acertar o adversário com a bola.
+BAMBOLÊ | Aro que se gira na cintura.
+CABRA-CEGA | Brincadeira de procurar os colegas de olhos vendados.
+
+## 3 | educacao-fisica | Esportes
+VÔLEI | Esporte em que a bola passa por cima da rede.
+BASQUETE | Esporte em que se faz cesta.
+HANDEBOL | Esporte de gol jogado com as mãos.
+NATAÇÃO | Esporte praticado na piscina.
+ATLETISMO | Reúne corridas, saltos e lançamentos.
+
+# ───────────────────────── 4º ANO ─────────────────────────
+## 4 | lingua-portuguesa | Pontuação e acentuação
+VÍRGULA | Sinal que marca uma pequena pausa.
+ACENTO | Sinal gráfico que aparece em café e avô.
+PARÁGRAFO | Bloco de texto que começa com recuo.
+TRAVESSÃO | Sinal que marca a fala do personagem.
+TÔNICA | Sílaba pronunciada com mais força.
+
+## 4 | lingua-portuguesa | Classes de palavras
+VERBO | Palavra que indica ação, como correr.
+PRONOME | Palavra que fica no lugar do nome: ele, nós.
+SINÔNIMO | Palavra de sentido parecido.
+ANTÔNIMO | Palavra de sentido contrário.
+ARTIGO | O, a, um, uma.
+
+## 4 | matematica | Frações e decimais
+FRAÇÃO | Número que representa partes de um inteiro.
+TERÇO | Uma de três partes iguais.
+DECIMAL | Número escrito com vírgula.
+NUMERADOR | Termo de cima, que indica as partes tomadas.
+INTEIRO | O todo, antes de ser repartido.
+
+## 4 | matematica | Geometria e medidas
+ÂNGULO | Abertura entre duas linhas que se encontram.
+PERÍMETRO | Soma dos lados de uma figura.
+ÁREA | Medida da superfície.
+SIMETRIA | Quando um lado é igual ao outro, como no espelho.
+VÉRTICE | Ponto de encontro de dois lados.
+
+## 4 | ciencias | Cadeia alimentar e microrganismos
+PRODUTOR | Ser vivo que fabrica o próprio alimento.
+CONSUMIDOR | Ser vivo que se alimenta de outros.
+FUNGO | Cogumelo e bolor pertencem a este grupo.
+BACTÉRIA | Ser microscópico de uma só célula.
+PREDADOR | Animal que caça outros para comer.
+
+## 4 | ciencias | Misturas e transformações
+MISTURA | Junção de duas ou mais substâncias.
+FILTRAÇÃO | Separa o sólido do líquido com um coador.
+SÓLIDO | Estado físico do gelo.
+LÍQUIDO | Estado físico da água da torneira.
+VAPOR | Água no estado gasoso.
+
+## 4 | historia | Primeiros povos do Brasil
+INDÍGENA | Povo que já vivia no Brasil antes de 1500.
+ALDEIA | Conjunto de moradias de um povo originário.
+OCA | Moradia tradicional dos povos originários.
+CACIQUE | Líder da comunidade.
+PAJÉ | Responsável pelas curas e pelos rituais.
+
+## 4 | historia | Chegada dos portugueses
+CARAVELA | Embarcação usada nas Grandes Navegações.
+COLÔNIA | Território dominado por outro país.
+PAU-BRASIL | Árvore de madeira vermelha que deu nome ao país.
+ESCAMBO | Troca de produtos sem usar dinheiro.
+ENGENHO | Lugar onde se produzia açúcar.
+
+## 4 | geografia | Território brasileiro
+ESTADO | O Brasil tem vinte e seis, além do Distrito Federal.
+CAPITAL | Cidade onde fica o governo.
+REGIÃO | O Brasil tem cinco: Norte, Nordeste, Sul, Sudeste e Centro-Oeste.
+FRONTEIRA | Linha que separa dois países.
+LITORAL | Faixa de terra banhada pelo mar.
+
+## 4 | geografia | Relevo e hidrografia
+PLANALTO | Terreno alto e mais ou menos plano.
+PLANÍCIE | Terreno baixo e plano.
+MONTANHA | Grande elevação do terreno.
+AFLUENTE | Rio que deságua em outro rio.
+FOZ | Lugar onde o rio termina.
+
+## 4 | arte | Cultura popular
+FOLCLORE | Conjunto de lendas, festas e costumes de um povo.
+CARNAVAL | Festa popular com fantasias e desfiles.
+FREVO | Dança de Pernambuco com sombrinha colorida.
+CORDEL | Poesia popular vendida em folhetos.
+MÁSCARA | Cobre o rosto em festas e peças.
+
+## 4 | arte | Linguagem visual
+TEXTURA | Aspecto da superfície: lisa, áspera, macia.
+CONTORNO | Linha que marca a borda de uma figura.
+PRIMÁRIA | Cor que não se obtém misturando outras.
+PAISAGEM | Pintura que mostra um lugar ao ar livre.
+GRAVURA | Imagem impressa a partir de uma matriz.
+
+## 4 | educacao-fisica | Lutas e danças do Brasil
+CAPOEIRA | Mistura de luta, dança e música.
+JUDÔ | Luta japonesa de quimono e faixa.
+QUADRILHA | Dança típica das festas juninas.
+BERIMBAU | Instrumento de uma corda que comanda a roda.
+SAMBA | Ritmo e dança símbolo do Carnaval.
+
+## 4 | educacao-fisica | Esportes de rede e de taco
+TÊNIS | Esporte jogado com bolinha amarela.
+RAQUETE | Instrumento para rebater a bola.
+SAQUE | Jogada que coloca a bola em jogo.
+BEISEBOL | Esporte de taco, luva e bases.
+QUADRA | Lugar onde se joga vôlei e basquete.
+
+# ───────────────────────── 5º ANO ─────────────────────────
+## 5 | lingua-portuguesa | Gêneros e leitura
+NOTÍCIA | Texto de jornal que informa um fato.
+MANCHETE | Título principal da primeira página do jornal.
+OPINIÃO | O que cada um pensa sobre um assunto.
+RESUMO | Texto curto com as ideias principais.
+ENTREVISTA | Conversa com perguntas e respostas.
+
+## 5 | lingua-portuguesa | Gramática
+SUJEITO | De quem se fala na oração.
+PREDICADO | O que se diz sobre quem pratica a ação.
+ADVÉRBIO | Indica tempo, modo ou lugar: hoje, bem, aqui.
+CONJUNÇÃO | Liga orações: e, mas, porque.
+PRETÉRITO | Tempo verbal do que já aconteceu.
+
+## 5 | matematica | Números e operações
+MÚLTIPLO | Resultado de multiplicar um número por outro natural.
+DIVISOR | Número que divide outro sem deixar resto.
+PRIMO | Número que só se divide por um e por ele mesmo.
+POTÊNCIA | Multiplicação de fatores iguais.
+EXPRESSÃO | Conta com várias operações e parênteses.
+
+## 5 | matematica | Grandezas e medidas
+VOLUME | Espaço ocupado por um corpo.
+MASSA | Medida em gramas e quilogramas.
+QUILÔMETRO | Mil metros.
+CAPACIDADE | Quanto cabe em um recipiente.
+GRAU | Unidade de medida de ângulos e de temperatura.
+
+## 5 | ciencias | Corpo humano
+CORAÇÃO | Órgão que bombeia o sangue.
+PULMÃO | Órgão da respiração.
+ESTÔMAGO | Órgão que recebe o alimento engolido.
+NUTRIENTE | Substância do alimento que o corpo aproveita.
+DIGESTÃO | Transformação dos alimentos no corpo.
+
+## 5 | ciencias | Ciclo da água
+EVAPORAÇÃO | Passagem da água do estado líquido para o gasoso.
+NUVEM | Conjunto de gotinhas de água no céu.
+GEADA | Camada fina de gelo que cobre as plantas no frio.
+GELEIRA | Grande massa de gelo.
+AQUÍFERO | Reserva de água debaixo da terra.
+
+## 5 | historia | Cidadania e direitos
+CIDADÃO | Pessoa com direitos e deveres.
+DIREITO | O que a lei garante a cada pessoa.
+DEVER | Obrigação de cada um.
+ELEIÇÃO | Escolha dos governantes pelo voto.
+DEMOCRACIA | Governo em que o povo escolhe quem decide.
+
+## 5 | historia | Registros da história
+ESCRITA | Invenção que permitiu registrar a fala.
+CALENDÁRIO | Sistema que organiza dias, meses e anos.
+SÉCULO | Período de cem anos.
+DOCUMENTO | Registro que serve de prova do passado.
+ORAL | Tradição passada pela fala.
+
+## 5 | geografia | População brasileira
+MIGRAÇÃO | Mudança de pessoas de um lugar para outro.
+CENSO | Pesquisa que conta a população.
+HABITANTE | Pessoa que mora em um lugar.
+DENSIDADE | Número de pessoas por área.
+ÊXODO | Saída em massa do campo para a cidade.
+
+## 5 | geografia | Energia e tecnologia
+PETRÓLEO | Óleo escuro de onde vêm a gasolina e o diesel.
+USINA | Lugar onde se gera energia elétrica.
+SOLAR | Energia captada por painéis nos telhados.
+EÓLICA | Energia produzida pelo vento.
+SATÉLITE | Aparelho em órbita que transmite sinais.
+
+## 5 | arte | Teatro e circo
+PALHAÇO | Artista de nariz vermelho que faz rir.
+MALABARES | Arte de jogar e pegar objetos no ar.
+CENÁRIO | Ambiente montado no palco.
+FIGURINO | Roupas usadas pelos atores.
+PLATEIA | Público que assiste ao espetáculo.
+
+## 5 | arte | Patrimônio e matrizes culturais
+ARTESANATO | Objetos feitos à mão.
+CERÂMICA | Peças de barro cozido.
+GRAFISMO | Desenhos geométricos da pintura corporal indígena.
+MARACATU | Manifestação de Pernambuco com tambores e cortejo.
+CESTARIA | Arte de trançar fibras.
+
+## 5 | educacao-fisica | Ginástica e saúde
+EQUILÍBRIO | Capacidade de não cair.
+ALONGAR | Esticar os músculos.
+POSTURA | Jeito de manter o corpo ao sentar e andar.
+CAMBALHOTA | Rolamento para a frente.
+FLEXÃO | Exercício de dobrar e esticar os braços no chão.
+
+## 5 | educacao-fisica | Esportes coletivos
+FUTSAL | Futebol de quadra, com cinco jogadores.
+GOLEIRO | Jogador que defende a trave.
+ÁRBITRO | Quem aplica as regras do jogo.
+DRIBLE | Passar pelo adversário com a bola.
+ZAGUEIRO | Jogador de defesa.
+
+# ───────────────────────── 6º ANO ─────────────────────────
+## 6 | lingua-portuguesa | Estudo da narrativa
+NARRADOR | Quem conta a história.
+PERSONAGEM | Quem vive os acontecimentos da história.
+ENREDO | Sequência dos fatos da narrativa.
+CLÍMAX | Momento de maior tensão.
+DESFECHO | Final da narrativa.
+
+## 6 | lingua-portuguesa | Morfologia
+SUBSTANTIVO | Palavra que dá nome a seres e coisas.
+NUMERAL | Indica quantidade ou ordem.
+INTERJEIÇÃO | Exprime emoção: ah!, oba!
+PREPOSIÇÃO | Liga palavras: de, com, para.
+LOCUÇÃO VERBAL | Dois verbos que valem por um: vou estudar.
+
+## 6 | matematica | Divisibilidade
+NÚMERO PRIMO | Só é divisível por um e por ele mesmo.
+FATORAÇÃO | Escrever um valor como produto de primos.
+MÚLTIPLO COMUM | Aparece na tabuada de dois números ao mesmo tempo.
+NÚMERO PAR | Termina em 0, 2, 4, 6 ou 8.
+QUOCIENTE | Resultado da divisão.
+
+## 6 | matematica | Geometria
+POLÍGONO | Figura plana fechada formada por segmentos.
+TRIÂNGULO | Tem três lados.
+ÂNGULO RETO | Mede noventa graus.
+PARALELAS | Retas que nunca se encontram.
+PLANO CARTESIANO | Formado por dois eixos numerados.
+
+## 6 | ciencias | A célula
+CÉLULA | Menor unidade dos seres vivos.
+NÚCLEO | Parte que guarda o material genético.
+MEMBRANA | Envoltório que controla o que entra e sai.
+CITOPLASMA | Material gelatinoso que preenche o interior.
+MICROSCÓPIO | Aparelho que amplia o que é muito pequeno.
+
+## 6 | ciencias | Planeta Terra
+ROTAÇÃO | Giro da Terra em torno de si mesma.
+TRANSLAÇÃO | Volta da Terra ao redor do Sol.
+CROSTA TERRESTRE | Camada sólida mais externa do planeta.
+MANTO | Camada da Terra entre a crosta e o núcleo.
+FÓSSIL | Resto ou marca de ser vivo muito antigo preservado na rocha.
+
+## 6 | historia | Primeiros seres humanos
+NÔMADE | Quem não tem moradia fixa.
+SEDENTÁRIO | Quem passou a viver em um só lugar.
+ARQUEOLOGIA | Ciência que estuda vestígios de povos antigos.
+PINTURA RUPESTRE | Desenho feito nas paredes das cavernas.
+AGRICULTURA | Cultivo da terra, que permitiu fixar moradia.
+
+## 6 | historia | Antiguidade
+FARAÓ | Rei do Egito Antigo.
+PIRÂMIDE | Túmulo monumental dos reis egípcios.
+MESOPOTÂMIA | Região entre os rios Tigre e Eufrates.
+PÓLIS | Cidade-Estado da Grécia Antiga.
+IMPÉRIO ROMANO | Dominou o Mediterrâneo a partir da Península Itálica.
+
+## 6 | geografia | Cartografia
+ESCALA | Relação entre o tamanho no mapa e o tamanho real.
+LEGENDA | Explica os símbolos do mapa.
+LATITUDE | Distância em graus até a linha do Equador.
+LONGITUDE | Distância em graus até o meridiano de Greenwich.
+ROSA DOS VENTOS | Desenho que indica os pontos cardeais.
+
+## 6 | geografia | Clima e ambiente
+CLIMA | Padrão do tempo em um lugar ao longo dos anos.
+ATMOSFERA | Camada de gases que envolve a Terra.
+EROSÃO | Desgaste do solo pela água e pelo vento.
+BIOMA | Grande conjunto de ecossistemas, como a Caatinga.
+EFEITO ESTUFA | Retenção de calor pelos gases do ar.
+
+## 6 | arte | Artes visuais
+PERSPECTIVA | Técnica que dá ideia de profundidade.
+AQUARELA | Tinta diluída em água.
+ARTE RUPESTRE | Primeiras pinturas feitas pela humanidade.
+COMPOSIÇÃO | Organização dos elementos na obra.
+AUTORRETRATO | Imagem que o artista faz de si mesmo.
+
+## 6 | arte | Música
+PARTITURA | Registro escrito da música.
+COMPASSO | Divisão da música em tempos iguais.
+TIMBRE | Qualidade que diferencia um som de outro.
+ORQUESTRA | Grande conjunto de instrumentos.
+PERCUSSÃO | Instrumentos tocados com batidas.
+
+## 6 | educacao-fisica | Esportes de marca e precisão
+SALTO EM ALTURA | Prova em que se passa por cima de um sarrafo.
+REVEZAMENTO | Corrida em que se passa o bastão.
+ARREMESSO | Lançar o peso o mais longe possível.
+BOCHA | Jogo de aproximar bolas de uma bola menor.
+TIRO COM ARCO | Esporte de acertar o alvo com flechas.
+
+## 6 | educacao-fisica | Aventura e danças urbanas
+SKATE | Prancha com quatro rodas.
+PARKOUR | Prática de superar obstáculos da cidade com o corpo.
+HIP-HOP | Cultura que reúne rap, grafite e dança de rua.
+PATINS | Calçado com rodas.
+CAPACETE | Protege a cabeça em quedas.
+
+## 6 | lingua-inglesa | Greetings (cumprimentos)
+HELLO | Cumprimento usado ao encontrar alguém.
+GOOD MORNING | Saudação usada pela manhã.
+THANK YOU | Expressão para agradecer.
+FRIEND | Amigo, em inglês.
+TEACHER | Professor, em inglês.
+
+## 6 | lingua-inglesa | School and colors (escola e cores)
+PENCIL | Lápis, em inglês.
+BOOK | Livro, em inglês.
+YELLOW | Amarelo, em inglês.
+TWELVE | Doze, em inglês.
+CLASSROOM | Sala de aula, em inglês.
+
+# ───────────────────────── 7º ANO ─────────────────────────
+## 7 | lingua-portuguesa | Sintaxe
+SUJEITO OCULTO | Não aparece na oração, mas a terminação do verbo o revela.
+OBJETO DIRETO | Complemento que se liga ao verbo sem preposição.
+VERBO DE LIGAÇÃO | Une o sujeito a uma característica: ser, estar.
+ADJUNTO ADNOMINAL | Termo que acompanha e caracteriza o substantivo.
+ORAÇÃO | Enunciado organizado em torno de um verbo.
+
+## 7 | lingua-portuguesa | Gêneros e recursos
+CRÔNICA | Texto curto sobre fatos do cotidiano.
+METÁFORA | Comparação sem usar a palavra "como".
+REPORTAGEM | Texto jornalístico mais longo e aprofundado.
+ARGUMENTO | Razão usada para defender uma ideia.
+ROTEIRO | Texto que orienta a gravação de um filme.
+
+## 7 | matematica | Números inteiros e racionais
+NÚMERO NEGATIVO | Menor que zero.
+OPOSTO | Mesmo valor com sinal trocado.
+MÓDULO | Distância de um valor até o zero.
+RACIONAL | Pode ser escrito como fração.
+RETA NUMÉRICA | Linha onde os valores são representados em ordem.
+
+## 7 | matematica | Álgebra e proporção
+EQUAÇÃO | Igualdade com um valor desconhecido.
+INCÓGNITA | Letra que representa o valor desconhecido.
+PROPORÇÃO | Igualdade entre duas razões.
+REGRA DE TRÊS | Método para achar o quarto valor proporcional.
+PORCENTAGEM | Razão com denominador cem.
+
+## 7 | ciencias | Ecossistemas
+ECOSSISTEMA | Conjunto de seres vivos e do ambiente em que vivem.
+CADEIA ALIMENTAR | Sequência de quem se alimenta de quem.
+DECOMPOSITOR | Ser que transforma restos em nutrientes.
+HABITAT | Lugar onde uma espécie vive.
+BIODIVERSIDADE | Variedade de seres vivos de um lugar.
+
+## 7 | ciencias | Calor e máquinas simples
+ALAVANCA | Barra rígida que gira em torno de um apoio.
+TEMPERATURA | Medida do grau de agitação das partículas.
+CONDUÇÃO | Passagem de calor por contato.
+ROLDANA | Roda com sulco por onde passa uma corda.
+PLANO INCLINADO | Rampa que facilita subir cargas.
+
+## 7 | historia | Mundo moderno
+RENASCIMENTO | Movimento que valorizou a arte e a razão a partir do século XIV.
+HUMANISMO | Pensamento que coloca o ser humano no centro.
+REFORMA PROTESTANTE | Movimento religioso iniciado por Lutero.
+MERCANTILISMO | Política econômica de acumular metais preciosos.
+ABSOLUTISMO | Poder concentrado nas mãos do rei.
+
+## 7 | historia | América e colonização
+GRANDES NAVEGAÇÕES | Viagens marítimas europeias dos séculos XV e XVI.
+ASTECAS | Povo que construiu Tenochtitlán.
+INCAS | Povo dos Andes com capital em Cusco.
+QUILOMBO | Comunidade formada por pessoas que fugiam da escravidão.
+CAPITANIAS HEREDITÁRIAS | Faixas de terra doadas pelo rei a donatários.
+
+## 7 | geografia | Território e população do Brasil
+URBANIZAÇÃO | Crescimento das cidades.
+MIGRAÇÃO INTERNA | Mudança de pessoas dentro do próprio país.
+AGRONEGÓCIO | Produção agropecuária em grande escala.
+REGIÃO SUDESTE | Concentra a maior população do país.
+TERRAS INDÍGENAS | Áreas reservadas aos povos originários.
+
+## 7 | geografia | Biomas brasileiros
+AMAZÔNIA | Maior floresta tropical do mundo.
+CERRADO | Savana do Brasil central.
+CAATINGA | Bioma do semiárido nordestino.
+PANTANAL | Maior planície alagável do planeta.
+MATA ATLÂNTICA | Floresta da faixa litorânea, hoje muito reduzida.
+
+## 7 | arte | Teatro e dança
+IMPROVISAÇÃO | Criar a cena na hora, sem texto decorado.
+COREOGRAFIA | Sequência de movimentos de uma dança.
+DRAMATURGIA | Arte de escrever peças.
+EXPRESSÃO CORPORAL | Comunicar ideias com gestos e movimentos.
+MONÓLOGO | Cena com um só ator falando.
+
+## 7 | arte | Arte brasileira
+MODERNISMO | Movimento marcado pela Semana de 1922.
+BARROCO | Estilo das igrejas de Ouro Preto.
+XILOGRAVURA | Imagem impressa a partir de uma matriz de madeira.
+GRAFITE | Arte feita com spray nos muros.
+ARTE INDÍGENA | Pinturas corporais, cestos e cerâmicas dos povos originários.
+
+## 7 | educacao-fisica | Ginástica e saúde
+RESISTÊNCIA | Capacidade de manter o esforço por muito tempo.
+FLEXIBILIDADE | Capacidade de alongar os músculos.
+FREQUÊNCIA CARDÍACA | Número de batimentos do coração por minuto.
+AQUECIMENTO | Preparação do corpo antes do exercício.
+HIDRATAÇÃO | Reposição de água no corpo.
+
+## 7 | educacao-fisica | Lutas e esportes
+HUKA-HUKA | Luta tradicional de povos do Xingu.
+ESGRIMA | Luta com espada, florete ou sabre.
+TATAME | Piso onde se pratica judô.
+FAIR PLAY | Jogo limpo, com respeito às regras e ao adversário.
+ESPORTE DE INVASÃO | Categoria do futebol e do handebol.
+
+## 7 | lingua-inglesa | Daily routine (rotina)
+BREAKFAST | Café da manhã, em inglês.
+WAKE UP | Acordar, em inglês.
+HOMEWORK | Lição de casa, em inglês.
+ALWAYS | Sempre, em inglês.
+WEEKEND | Fim de semana, em inglês.
+
+## 7 | lingua-inglesa | Food and family (comida e família)
+BROTHER | Irmão, em inglês.
+GRANDMOTHER | Avó, em inglês.
+CHICKEN | Frango, em inglês.
+ORANGE JUICE | Suco de laranja, em inglês.
+VEGETABLES | Legumes e verduras, em inglês.
+
+# ───────────────────────── 8º ANO ─────────────────────────
+## 8 | lingua-portuguesa | Sintaxe do período
+ORAÇÃO SUBORDINADA | Depende de outra para ter sentido completo.
+CONCORDÂNCIA | Ajuste entre verbo e sujeito ou entre nome e adjetivo.
+REGÊNCIA VERBAL | Relação entre o verbo e seus complementos.
+VOZ PASSIVA | O sujeito sofre a ação.
+APOSTO | Termo que explica outro, entre vírgulas.
+
+## 8 | lingua-portuguesa | Gêneros argumentativos
+ARTIGO DE OPINIÃO | Texto em que o autor defende um ponto de vista.
+EDITORIAL | Texto que expressa a posição do jornal.
+TESE | Ideia central defendida.
+IRONIA | Dizer o contrário do que se pensa.
+CARTA ABERTA | Texto público dirigido a uma autoridade.
+
+## 8 | matematica | Álgebra
+POLINÔMIO | Soma de monômios.
+MONÔMIO | Expressão algébrica com um só termo.
+SISTEMA DE EQUAÇÕES | Conjunto de igualdades com as mesmas incógnitas.
+FATOR COMUM | Termo que se põe em evidência.
+POTENCIAÇÃO | Operação de base e expoente.
+
+## 8 | matematica | Geometria e estatística
+CIRCUNFERÊNCIA | Linha curva fechada com todos os pontos à mesma distância do centro.
+DIÂMETRO | Segmento que passa pelo centro e liga dois pontos da curva.
+MÉDIA ARITMÉTICA | Soma dos valores dividida pela quantidade deles.
+PROBABILIDADE | Chance de um evento acontecer.
+CONGRUÊNCIA | Quando duas figuras têm mesma forma e mesmo tamanho.
+
+## 8 | ciencias | Energia e eletricidade
+CIRCUITO ELÉTRICO | Caminho fechado por onde passa a corrente.
+CONDUTOR | Material que deixa a eletricidade passar.
+ENERGIA RENOVÁVEL | Vem de fontes que não se esgotam.
+RESISTOR | Componente que dificulta a passagem da corrente.
+HIDRELÉTRICA | Usina movida pela força da água.
+
+## 8 | ciencias | Sol, Terra e Lua
+ECLIPSE | Quando um astro encobre outro.
+FASES DA LUA | Nova, crescente, cheia e minguante.
+ESTAÇÕES DO ANO | Primavera, verão, outono e inverno.
+MARÉ | Subida e descida do nível do mar.
+SOLSTÍCIO | Dia mais longo ou mais curto do ano.
+
+## 8 | historia | Revoluções e independências
+ILUMINISMO | Movimento que defendia a razão e a liberdade no século XVIII.
+REVOLUÇÃO FRANCESA | Derrubou a monarquia em 1789.
+REVOLUÇÃO INDUSTRIAL | Trouxe as fábricas e a máquina a vapor.
+INDEPENDÊNCIA | Proclamada no Brasil em 1822.
+INCONFIDÊNCIA MINEIRA | Revolta de 1789 em Minas Gerais.
+
+## 8 | historia | Brasil Império
+SEGUNDO REINADO | Período do governo de Dom Pedro II.
+ABOLIÇÃO | Fim legal da escravidão, em 1888.
+LEI ÁUREA | Assinada pela princesa Isabel.
+CAFÉ | Principal produto de exportação do Império.
+GUERRA DO PARAGUAI | Maior conflito armado da América do Sul.
+
+## 8 | geografia | População e economia mundial
+GLOBALIZAÇÃO | Integração econômica e cultural entre os países.
+MULTINACIONAL | Empresa que atua em vários países.
+REFUGIADO | Pessoa que deixa seu país para fugir de guerra ou perseguição.
+BLOCO ECONÔMICO | Grupo de países com acordos comerciais.
+DESIGUALDADE | Diferença de renda e de oportunidades.
+
+## 8 | geografia | América e África
+AMÉRICA LATINA | Países do continente de língua espanhola, portuguesa e francesa.
+SAARA | Maior deserto quente do mundo.
+ANDES | Cordilheira da América do Sul.
+COLONIALISMO | Dominação de territórios por potências estrangeiras.
+SAVANA | Vegetação de gramíneas e árvores esparsas.
+
+## 8 | arte | Arte e tecnologia
+FOTOGRAFIA | Imagem registrada pela luz.
+CINEMA | Arte das imagens em movimento.
+ANIMAÇÃO | Técnica que dá movimento a desenhos.
+INSTALAÇÃO | Obra que ocupa e transforma um espaço.
+ARTE DIGITAL | Criada com computadores e programas.
+
+## 8 | arte | Música e cultura
+BOSSA NOVA | Estilo brasileiro surgido no Rio de Janeiro nos anos 1950.
+TROPICÁLIA | Movimento musical de Caetano Veloso e Gilberto Gil.
+HARMONIA | Combinação de sons simultâneos.
+SAMBA-ENREDO | Canção dos desfiles das escolas.
+IMPROVISO | Criação musical feita na hora.
+
+## 8 | educacao-fisica | Lutas e danças
+TAEKWONDO | Luta coreana conhecida pelos chutes.
+CARATÊ | Luta japonesa de golpes com mãos e pés.
+DANÇA DE SALÃO | Praticada em pares, como o forró.
+FORRÓ | Ritmo nordestino dançado ao som de sanfona.
+SUMÔ | Luta japonesa em que se empurra o adversário para fora do círculo.
+
+## 8 | educacao-fisica | Aventura na natureza
+ESCALADA | Subir paredes de rocha.
+TRILHA | Caminhada por caminhos na natureza.
+RAPEL | Descida por corda em paredões.
+CANOAGEM | Remar em caiaque ou canoa.
+CORRIDA DE ORIENTAÇÃO | Prova com mapa e bússola.
+
+## 8 | lingua-inglesa | Travel and places (viagens e lugares)
+AIRPORT | Aeroporto, em inglês.
+TICKET | Passagem ou ingresso, em inglês.
+YESTERDAY | Ontem, em inglês.
+MUSEUM | Museu, em inglês.
+TOMORROW | Amanhã, em inglês.
+
+## 8 | lingua-inglesa | Technology (tecnologia)
+KEYBOARD | Teclado, em inglês.
+PASSWORD | Senha, em inglês.
+SOCIAL MEDIA | Redes sociais, em inglês.
+DOWNLOAD | Baixar um arquivo, em inglês.
+SCREEN | Tela, em inglês.
+
+# ───────────────────────── 9º ANO ─────────────────────────
+## 9 | lingua-portuguesa | Coesão e argumentação
+COESÃO | Ligação entre as partes do texto.
+COERÊNCIA | Lógica entre as ideias do texto.
+REFUTAÇÃO | Resposta que derruba a ideia contrária.
+CONECTIVO | Palavra que liga orações: portanto, porém.
+DISSERTAÇÃO | Texto que defende uma tese com argumentos.
+
+## 9 | lingua-portuguesa | Literatura e linguagem
+FIGURA DE LINGUAGEM | Recurso que dá expressividade ao texto.
+HIPÉRBOLE | Exagero intencional.
+ROMANCE | Narrativa longa em prosa.
+ESTROFE | Conjunto de versos.
+PARÓDIA | Recriação de um texto com humor ou crítica.
+
+## 9 | matematica | Funções e equações
+FUNÇÃO | Relação em que cada valor de x tem um único y.
+EQUAÇÃO DO SEGUNDO GRAU | Tem a incógnita elevada ao quadrado.
+PARÁBOLA | Gráfico da função quadrática.
+RAIZ QUADRADA | Operação inversa de elevar à segunda potência.
+NOTAÇÃO CIENTÍFICA | Escrita de números com potências de dez.
+
+## 9 | matematica | Geometria
+TEOREMA DE PITÁGORAS | Relaciona os lados do triângulo retângulo.
+HIPOTENUSA | Maior lado do triângulo retângulo.
+CATETO | Lado que forma o ângulo reto.
+SEMELHANÇA | Mesma forma, com tamanhos proporcionais.
+TRIGONOMETRIA | Estuda seno, cosseno e tangente.
+
+## 9 | ciencias | Matéria e radiações
+ÁTOMO | Partícula que forma toda a matéria.
+ELÉTRON | Partícula de carga negativa.
+TABELA PERIÓDICA | Organiza os elementos químicos.
+REAÇÃO QUÍMICA | Transformação que forma novas substâncias.
+RADIAÇÃO | Energia que se propaga em ondas, como a luz e os raios X.
+
+## 9 | ciencias | Genética e evolução
+GENE | Trecho do DNA que determina uma característica.
+HERANÇA GENÉTICA | Características passadas de pais para filhos.
+SELEÇÃO NATURAL | Sobrevivem mais os seres mais adaptados ao ambiente.
+CROMOSSOMO | Estrutura que carrega o DNA.
+MUTAÇÃO | Alteração no DNA.
+
+## 9 | historia | República brasileira
+PROCLAMAÇÃO DA REPÚBLICA | Aconteceu em 15 de novembro de 1889.
+ERA VARGAS | Período de 1930 a 1945 no Brasil.
+DITADURA MILITAR | Regime que governou o Brasil de 1964 a 1985.
+CONSTITUIÇÃO | Lei maior do país; a atual é de 1988.
+DIRETAS JÁ | Campanha pelo voto para presidente em 1984.
+
+## 9 | historia | Mundo contemporâneo
+PRIMEIRA GUERRA MUNDIAL | Conflito de 1914 a 1918.
+GUERRA FRIA | Disputa entre Estados Unidos e União Soviética.
+NAZISMO | Regime de Hitler na Alemanha.
+HOLOCAUSTO | Genocídio de judeus durante o conflito de 1939 a 1945.
+DIREITOS HUMANOS | Declaração universal aprovada pela ONU em 1948.
+
+## 9 | geografia | Mundo globalizado
+UNIÃO EUROPEIA | Bloco que adotou o euro.
+TIGRES ASIÁTICOS | Países da Ásia de rápida industrialização.
+FUSO HORÁRIO | Faixa do planeta com a mesma hora.
+COMÉRCIO EXTERIOR | Compra e venda entre países.
+PAÍS EMERGENTE | Economia em rápido crescimento, como Índia e Brasil.
+
+## 9 | geografia | Ambiente e sustentabilidade
+AQUECIMENTO GLOBAL | Aumento da temperatura média do planeta.
+DESMATAMENTO | Derrubada de florestas.
+CONSUMO CONSCIENTE | Comprar só o necessário, pensando no ambiente.
+MATRIZ ENERGÉTICA | Conjunto das fontes de energia de um país.
+CAMADA DE OZÔNIO | Protege a Terra dos raios ultravioleta.
+
+## 9 | arte | Arte contemporânea
+PERFORMANCE | Obra em que o corpo do artista é a ação.
+ARTE CONCEITUAL | A ideia vale mais que o objeto.
+CURADORIA | Escolha e organização das obras de uma exposição.
+INTERVENÇÃO URBANA | Obra feita no espaço da cidade.
+VIDEOARTE | Obra feita com imagens gravadas em movimento.
+
+## 9 | arte | Música e cena
+ÓPERA | Teatro cantado com orquestra.
+TRILHA SONORA | Música que acompanha um filme.
+SONOPLASTIA | Sons e ruídos criados para a cena.
+RAP | Ritmo e poesia falada sobre uma batida.
+MUSICAL | Peça que mistura canto, dança e atuação.
+
+## 9 | educacao-fisica | Esporte e sociedade
+OLIMPÍADAS | Maior evento esportivo, a cada quatro anos.
+PARALIMPÍADAS | Jogos disputados por atletas com deficiência.
+DOPING | Uso de substâncias proibidas para melhorar o desempenho.
+ESPORTE ADAPTADO | Modalidade ajustada para pessoas com deficiência.
+GOALBALL | Jogo para pessoas com deficiência visual, com bola de guizos.
+
+## 9 | educacao-fisica | Corpo e saúde
+SEDENTARISMO | Falta de movimento no dia a dia.
+ALONGAMENTO | Exercício que estica os músculos.
+IOGA | Prática indiana de posturas e respiração.
+ATIVIDADE AERÓBICA | Exercício longo que usa oxigênio, como correr.
+PILATES | Método de exercícios para fortalecer o centro do corpo.
+
+## 9 | lingua-inglesa | Work and future (trabalho e futuro)
+ENGINEER | Engenheiro, em inglês.
+JOB INTERVIEW | Entrevista de emprego, em inglês.
+UNIVERSITY | Universidade, em inglês.
+SKILLS | Habilidades, em inglês.
+VOLUNTEER | Voluntário, em inglês.
+
+## 9 | lingua-inglesa | Environment (meio ambiente)
+RECYCLE | Reciclar, em inglês.
+CLIMATE CHANGE | Mudança climática, em inglês.
+RAINFOREST | Floresta tropical, em inglês.
+POLLUTION | Poluição, em inglês.
+ENDANGERED | Ameaçado de extinção, em inglês.
