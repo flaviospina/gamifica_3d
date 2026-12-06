@@ -1,0 +1,26 @@
+# ============================================================
+#  .htaccess — atividades/roleta-abecedario
+#  Vale só para esta pasta. Tudo é local: nenhum script, fonte
+#  ou estilo vem de outro site (sem CDN).
+# ============================================================
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-ancestors 'self'"
+
+  # js e css sempre revalidam com o servidor (os módulos se importam sem ?v=,
+  # então guardar por dias misturaria versões antigas e novas)
+  <FilesMatch "\.(js|css|html)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(woff2|png|jpg|svg|ico|mp3|ogg)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+
+AddType application/javascript .js
+AddType font/woff2 .woff2
+
+# Pastas de apoio não são servidas
+RedirectMatch 404 ^.*/roleta-abecedario/(tools|docs|sql)/

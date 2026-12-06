@@ -1,0 +1,30 @@
+/* Página de calibração do protótipo (fase 2) */
+body { color: var(--papel); }
+.proto { display: grid; grid-template-columns: minmax(0, 1fr) 270px 330px; gap: 20px; align-items: start; max-width: 1500px; margin: 0 auto; padding: 12px 20px 12px; }
+.proto-topo { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.proto-topo h1 { font-size: 28px; color: var(--papel); }
+.proto-topo p { margin: 0; opacity: .8; font-size: 14px; }
+.col-roleta { display: grid; place-items: center; }
+.col-roleta .roleta { width: min(100%, calc(100vh - 96px)); }
+.col-botao { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 10px; }
+.col-botao .medidor-caixa { width: 100%; }
+.resultado { width: 100%; margin-top: 14px; color: var(--navy); text-align: center; }
+.resultado .grande { font: 800 64px var(--fonte); line-height: 1; color: var(--verde); }
+.resultado .rotulo { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.resultado .detalhe { font-size: 13px; margin-top: 8px; line-height: 1.5; }
+.resultado .ok { color: var(--verde); font-weight: 700; } .resultado .falha { color: var(--vermelho); font-weight: 700; }
+.painel { color: var(--navy); display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 96px); overflow: auto; }
+.painel h2 { font-size: 17px; margin-bottom: 6px; }
+.painel .linha { display: flex; flex-wrap: wrap; gap: 6px; }
+.usadas { display: flex; flex-wrap: wrap; gap: 4px; min-height: 28px; }
+.usadas span { width: 26px; height: 26px; border-radius: 7px; background: var(--navy); color: var(--papel); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.ajuste { display: grid; grid-template-columns: 1fr 58px; gap: 2px 8px; align-items: center; font-size: 13px; margin-bottom: 7px; }
+.ajuste label { font-weight: 600; } .ajuste output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.ajuste input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--verde); }
+.opcao { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.opcao input { width: 20px; height: 20px; accent-color: var(--verde); }
+#saidaTeste, #saidaValores { font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; background: #fff; border-radius: 10px; padding: 8px 10px; margin: 6px 0 0; }
+details summary { cursor: pointer; font: 700 17px var(--fonte-titulo); }
+
+@media (max-width: 1100px) { .proto { grid-template-columns: minmax(0, 1fr) 250px; } .painel { grid-column: 1 / -1; max-height: none; } }
+@media (max-width: 700px) { .proto { grid-template-columns: 1fr; padding: 12px; } .col-roleta .roleta { width: min(100%, 78vh); } }
