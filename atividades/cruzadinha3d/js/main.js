@@ -23,48 +23,20 @@ import { Particulas } from './particulas.js';
 import { PainelDica } from './painel.js';
 import { Progressao } from './progressao.js';
 import { Celebracao } from './celebracao.js';
-import { ArmazenamentoLocal, ArmazenamentoServidor } from './progresso.js';
-import { calcularPontuacao, formatarTempo } from './pontuacao.js';
+import { formatarTempo } from './pontuacao.js';
 import { mensagem } from './mensagens.js';
 import { ehToque, prefs } from './util.js';
-import { Audio } from './audio.js';
 import { TelaAvatar } from './avatar.js';
 import { Mapa2D } from './mapa2d.js';
 import { Animais } from './animais.js';
+import { JogoBase, obterDados, $ } from './jogo_base.js';
+import { trocarVista } from './vista.js';
 
-const $ = (id) => document.getElementById(id);
-
-/** Dados injetados pela página (index.php). Em demo vêm do data/*.js. */
-async function obterDados() {
-  const el = $('dadosJogo');
-  const dados = el ? JSON.parse(el.textContent) : {};
-  if (!dados.cruzadinha) {
-    const qual = new URLSearchParams(location.search).get('cruzadinha') === 'portugues' ? 'portugues' : 'ciencias';
-    const mod = await import(`../data/exemplo_${qual}.js`);
-    dados.cruzadinha = mod.default;
-  }
-  dados.jogador ||= { nome: 'Visitante' };
-  dados.modo ||= 'demo';
-  return dados;
-}
-
-class Jogo {
+class Jogo extends JogoBase {
   constructor(dados, nivelQualidade) {
-    this.dados = dados;
-    this.cruzadinha = dados.cruzadinha;
+    super(dados);
     this.nivelQualidade = nivelQualidade;
     this.qualidade = parametrosQualidade(nivelQualidade);
-    this.pausado = false;
-    this.ultimo = performance.now();
-    this.fps = { quadros: 0, tempo: 0, valor: 0 };
-    this.totemAtivo = null;
-    this.tempoJogo = 0;              // segundos jogando (pausa quando a aba some)
-    this.reduzirMovimento = prefs.ler('reduzirMovimento', matchMedia('(prefers-reduced-motion: reduce)').matches);
-    this.xp = Number(this.cruzadinha.xp) || 100;
-    this.desafio = this.cruzadinha.desafioTempo || { ativo: false, segundos: 0 };
-    this.terminada = false;
-    this.modo = '3d';                 // '3d' ou '2d' (para estatística)
-    this.audio = new Audio();
   }
 
   /**
@@ -106,12 +78,18 @@ class Jogo {
     // é uma causa conhecida de perda de contexto; no modo padrão o navegador escolhe.
     const atributos = { alpha: false, depth: true, stencil: false, antialias: this.qualidade.antialias, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: this.nivelQualidade === 'alta' ? 'high-performance' : 'default', failIfMajorPerformanceCaveat: false };
     const { gl, diag } = Jogo.sondarWebGL(canvas, atributos);
-    if (!gl) { console.warn('[Ilha] WebGL indisponível, abrindo em modo 2D:', diag.motivo); return this._iniciarSemWebGL(diag.motivo); }
+    document.body.classList.add('vista-3d');
+    const soGrade = new URLSearchParams(location.search).has('semwebgl');   // diagnóstico: cruzadinha em grade, sem ilha
+    if (!gl) {
+      console.warn('[Ilha] WebGL indisponível:', diag.motivo);
+      if (soGrade) return this._iniciarSemWebGL(diag.motivo);
+      return trocarVista('2d', diag.motivo || 'o navegador não liberou o 3D');   // volta para a vista de cima
+    }
     try {
       this.renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: this.qualidade.antialias });
     } catch (err) {
-      console.warn('[Ilha] Falha ao iniciar o renderizador, abrindo em modo 2D:', err?.message);
-      return this._iniciarSemWebGL(err?.message || diag.motivo);
+      console.warn('[Ilha] Falha ao iniciar o renderizador:', err?.message);
+      return trocarVista('2d', err?.message || diag.motivo || 'o 3D não iniciou');
     }
     this._vigiarContexto(canvas);
     this.renderer.setPixelRatio(this._razaoPixels());
@@ -224,22 +202,9 @@ class Jogo {
     this.estado.on('letraRevelada', () => { if (this.mapa.aberto) this.mapa.atualizar(); });
 
     // Progresso parcial: servidor (aluno) ou navegador (demo/teste)
-    if (this.dados.modo === 'aluno') {
-      this.armazenamento = new ArmazenamentoServidor({ api: this.dados.api, csrf: this.dados.csrf, atividadeId: this.cruzadinha.id, progressoInicial: this.dados.progresso });
-    } else {
-      this.armazenamento = new ArmazenamentoLocal((this.dados.modo === 'teste' ? 'teste_' : '') + (this.cruzadinha.id || this.cruzadinha.titulo || 'demo').toString().replace(/\W+/g, '_'));
-    }
-    this.resultadoEnviado = false;
+    this.armazenamento = this._criarArmazenamento();
     this._restaurarProgresso();
-    const aoSair = () => {
-      const dados = { estado: this.estado.serializar(), tempoSeg: Math.round(this.tempoJogo), modo: this.modo };
-      this.armazenamento.salvarAgora(dados);
-      // Saiu no meio com progresso: envia resultado parcial (o servidor só grava se melhorar o melhor)
-      if (this.dados.modo === 'aluno' && !this.terminada && !this.resultadoEnviado && this.estado.resolvidas.size > 0) {
-        this.armazenamento.enviarResultado(this._resumo(), { parcial: true, beacon: true });
-      }
-    };
-    window.addEventListener('pagehide', aoSair);
+    window.addEventListener('pagehide', () => this._aoSair());
     if (this.dados.encerrada) setTimeout(() => this._aviso('Esta atividade está fora do prazo: você pode jogar, mas o resultado não será gravado.', 6000), 1500);
 
     this._hud(tema);
@@ -280,9 +245,7 @@ class Jogo {
     this.mapa.abrir();
   }
 
-  _fecharAjuda() { $('ajuda').hidden = true; if ($('menu').hidden) { if (this.controles) this.controles.ativo = true; } else $('btnComoJogar').focus(); }
 
-  _respirar() { return new Promise(r => setTimeout(r, 30)); }
 
   /**
    * Modo sem WebGL: a cruzadinha abre direto no mapa 2D, com a mesma lógica,
@@ -332,18 +295,10 @@ class Jogo {
     this.estado.on('letraRevelada', () => { this.mapa.atualizar(); this._salvarProgresso(); });
     this.estado.on('concluida', () => setTimeout(() => this._concluir(), 1200));
 
-    if (this.dados.modo === 'aluno') {
-      this.armazenamento = new ArmazenamentoServidor({ api: this.dados.api, csrf: this.dados.csrf, atividadeId: this.cruzadinha.id, progressoInicial: this.dados.progresso });
-    } else {
-      this.armazenamento = new ArmazenamentoLocal((this.dados.modo === 'teste' ? 'teste_' : '') + (this.cruzadinha.id || this.cruzadinha.titulo || 'demo').toString().replace(/\W+/g, '_'));
-    }
-    this.resultadoEnviado = false;
+    this.armazenamento = this._criarArmazenamento();
     const dados = this.armazenamento.carregar();
     if (dados?.estado) { this.estado.restaurar(dados.estado); this.tempoJogo = Number(dados.tempoSeg) || 0; }
-    window.addEventListener('pagehide', () => {
-      this.armazenamento.salvarAgora({ estado: this.estado.serializar(), tempoSeg: Math.round(this.tempoJogo), modo: '2d' });
-      if (this.dados.modo === 'aluno' && !this.terminada && !this.resultadoEnviado && this.estado.resolvidas.size > 0) this.armazenamento.enviarResultado(this._resumo(), { parcial: true, beacon: true });
-    });
+    window.addEventListener('pagehide', () => this._aoSair());
 
     this._hud(this.tema);
     this._tInicio = performance.now();
@@ -385,11 +340,8 @@ class Jogo {
     const caixa = $('contextoPerdido');
     if (!caixa) return;
     caixa.hidden = false;
-    const u = new URL(location.href);
     $('btnContextoRecarregar').onclick = () => { this._salvarProgresso(); location.reload(); };
-    u.searchParams.set('semwebgl', '1');
-    $('btnContexto2d').href = u.toString();
-    $('btnContexto2d').onclick = () => this._salvarProgresso();
+    $('btnContexto2d').onclick = (ev) => { ev.preventDefault(); this._mudarVista('2d'); };
   }
 
   /** Guarda o episódio e baixa a qualidade salva um degrau (alta → média → baixa). */
@@ -459,25 +411,7 @@ class Jogo {
   }
 
   // ── Mecânica ────────────────────────────────────────────────
-  _responder(indice, letras) {
-    const antesEstrelas = this.estado.estrelas;
-    const r = this.estado.verificar(indice, letras);
-    if (r.certa) {
-      const ganhouEstrela = this.estado.estrelas > antesEstrelas;
-      r.mensagem = ganhouEstrela ? mensagem('acertoEstrela') : mensagem('acerto');
-      this.audio.acerto();
-      if (ganhouEstrela) this.audio.estrela();
-    } else this.audio.quase();
-    this._salvarProgresso();
-    return r;
-  }
 
-  _revelar(indice) {
-    const r = this.estado.revelarLetra(indice);
-    if (r) this.audio.dica();
-    this._salvarProgresso();
-    return r;
-  }
 
   _aoResolver(indice, origem, novas) {
     if (this.semWebGL) return;
@@ -547,50 +481,9 @@ class Jogo {
     this.celebracao.iniciar(() => this._mostrarResultado());
   }
 
-  _mostrarResultado() {
-    const pts = this._pontuacao();
-    $('resNome').textContent = `Parabéns, ${this.dados.jogador.nome}!`;
-    $('resPalavras').textContent = `${this.estado.resolvidas.size}/${this.estado.total}`;
-    $('resEstrelas').textContent = `${this.estado.estrelas}`;
-    $('resDicas').textContent = `${this.estado.totalDicas}`;
-    $('resTempo').textContent = formatarTempo(this.tempoJogo);
-    $('resBase').textContent = `${pts.base}`;
-    $('resBonusEstrelas').textContent = `+${pts.estrelas}`;
-    $('resBonusTempo').textContent = `+${pts.tempo}`;
-    $('resBonusTempoLinha').hidden = !this.desafio.ativo;
-    $('resTotal').textContent = `${pts.total}`;
-    $('resDemo').hidden = this.dados.modo !== 'demo';
-    const xp = $('resXp');
-    xp.hidden = true;
-    if (this.dados.modo === 'teste') { xp.hidden = false; xp.textContent = 'Modo de teste do professor: nada foi gravado.'; }
-    if (this.dados.voltar) { $('btnVoltarGamifica').href = this.dados.voltar; $('btnVoltarGamifica').hidden = false; }
-    $('resultado').hidden = false;
-    $('btnContinuarExplorando').focus();
-    this.resultadoEnviado = true;
-    this.armazenamento.enviarResultado(this._resumo()).then((r) => {
-      if (!r || this.dados.modo !== 'aluno') return;
-      xp.hidden = false;
-      if (r.encerrada) xp.textContent = 'Atividade fora do prazo: o resultado não foi gravado, mas você completou a ilha! 🏝️';
-      else if (!r.gravado) xp.textContent = 'Resultado registrado.';
-      else if (r.delta > 0) xp.textContent = `+${r.delta} XP novos creditados no Gamifica! 🚀`;
-      else xp.textContent = `Seu melhor resultado (${r.melhor} XP) continua valendo. Nada se perde! 😉`;
-    }).catch((e) => { xp.hidden = false; xp.textContent = 'Não foi possível enviar o resultado agora (' + e.message + '). Seu progresso está salvo; tente de novo pelo menu.'; });
-  }
 
-  _resumo() {
-    return { ...this.estado.serializar(), tempoSeg: Math.round(this.tempoJogo), pontuacao: this._pontuacao(), modo: this.modo };
-  }
 
-  _pontuacao() {
-    return calcularPontuacao({
-      total: this.estado.total, resolvidas: this.estado.resolvidas.size, estrelas: this.estado.estrelas, xp: this.xp,
-      desafioTempo: !!this.desafio.ativo, tempoSeg: this.tempoJogo, tempoAlvoSeg: Number(this.desafio.segundos) || 0,
-    });
-  }
 
-  _salvarProgresso() {
-    this.armazenamento.salvar({ estado: this.estado.serializar(), tempoSeg: Math.round(this.tempoJogo), salvoEm: Date.now() });
-  }
 
   _restaurarProgresso() {
     const dados = this.armazenamento.carregar();
@@ -609,28 +502,14 @@ class Jogo {
     if (this.estado.concluida) { this.terminada = true; this.celebracao.iniciar(null); this.celebracao.atualizar(10); this.celebracao.encerrar(); }
   }
 
-  async _reiniciar() {
-    await this.armazenamento.limpar();
-    location.reload();
-  }
 
-  _falar(texto) {
-    if (!('speechSynthesis' in window)) { this._aviso('Este navegador não tem leitura em voz alta.'); return; }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texto);
-    u.lang = 'pt-BR'; u.rate = 0.95;
-    const voz = speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith('pt-br')) || speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith('pt'));
-    if (voz) u.voice = voz;
-    speechSynthesis.speak(u);
-  }
 
   // ── HUD ─────────────────────────────────────────────────────
   _hud(tema) {
-    $('hudTitulo').textContent = this.cruzadinha.titulo || 'Ilha das Palavras';
-    $('hudTema').textContent = `${tema.nome} · ${this.cruzadinha.disciplina || ''} ${this.cruzadinha.ano ? '· ' + this.cruzadinha.ano : ''}`;
-    $('hudTempo').hidden = !this.desafio.ativo;
+    this._hudComum(tema);
     document.body.classList.toggle('toque', ehToque() && !this.semWebGL);
-    this._atualizarHud();
+    // Troca de vista: volta para a ilha vista de cima (2D), com o mesmo progresso
+    for (const id of ['btnVista', 'btnTrocarVista']) { const b = $(id); if (b) { b.hidden = !!this.semWebGL; b.addEventListener('click', () => this._mudarVista('2d')); } }
 
     const sel = $('selQualidade');
     sel.value = this.nivelQualidade;
@@ -642,60 +521,19 @@ class Jogo {
       if (this.particulas) this.particulas.fator = this.reduzirMovimento ? 0 : this.qualidade.particulas;
       prefs.gravar('reduzirMovimento', this.reduzirMovimento);
     });
-    const textoGrande = prefs.ler('textoGrande', false);
-    document.body.classList.toggle('texto-grande', textoGrande);
-    $('chkTextoGrande').checked = textoGrande;
-    $('chkTextoGrande').addEventListener('change', (ev) => { document.body.classList.toggle('texto-grande', ev.target.checked); prefs.gravar('textoGrande', ev.target.checked); });
-    const refletirSom = () => { $('btnSom').textContent = this.audio.somLigado ? '🔊' : '🔇'; $('btnSom').setAttribute('aria-pressed', String(this.audio.somLigado)); $('chkSom').checked = this.audio.somLigado; };
-    refletirSom();
-    $('btnSom').addEventListener('click', () => { this.audio.ligarSom(!this.audio.somLigado); refletirSom(); this.audio.clique(); });
-    $('chkSom').addEventListener('change', (ev) => { this.audio.ligarSom(ev.target.checked); refletirSom(); });
-    $('chkMusica').checked = this.audio.musicaLigada;
-    $('chkMusica').addEventListener('change', (ev) => this.audio.ligarMusica(ev.target.checked));
     $('btnMapa').addEventListener('click', () => { this._alternarMenu(false); this._abrirMapa(); });
     $('btnMenuMapa').addEventListener('click', () => { this._alternarMenu(false); this._abrirMapa(); });
     $('btnMenuAvatar').addEventListener('click', () => { this._alternarMenu(false); if (!this.semWebGL) this._abrirAvatar(); });
     $('btnDiag3d').hidden = !this.semWebGL;
     if (this.semWebGL) { $('btnMenuAvatar').hidden = true; $('btnVoltarInicio').hidden = true; $('selQualidade').closest('label').hidden = true; $('chkToque').closest('label').hidden = true; $('btnMapa').hidden = true; }
-    $('btnComoJogar').addEventListener('click', () => { $('ajuda').hidden = false; $('btnFecharAjuda').focus(); });
-    $('btnFecharAjuda').addEventListener('click', () => this._fecharAjuda());
     $('chkToque').checked = ehToque();
     $('chkToque').addEventListener('change', (ev) => document.body.classList.toggle('toque', ev.target.checked));
-    $('btnMenu').addEventListener('click', () => this._alternarMenu());
-    $('btnFecharMenu').addEventListener('click', () => this._alternarMenu(false));
     $('btnVoltarInicio').addEventListener('click', () => { if (this.personagem) this.personagem.colocarEm(this.mundo.pontoInicial, Math.PI); this._alternarMenu(false); });
-    $('btnReiniciar').addEventListener('click', () => { if (confirm('Começar esta cruzadinha do zero? Seu melhor resultado já salvo não muda.')) this._reiniciar(); });
     $('btnContinuarExplorando').addEventListener('click', () => { $('resultado').hidden = true; if (this.semWebGL) { this.mapa.abrir(); return; } this.celebracao.encerrar(); this.controles.ativo = true; });
-    $('btnJogarDeNovo').addEventListener('click', () => this._reiniciar());
-    if (this.dados.voltar) { const b = $('btnSair'); b.hidden = false; b.href = this.dados.voltar; b.addEventListener('click', () => { this._salvarProgresso(); }); }
-    if (new URLSearchParams(location.search).has('debug')) $('hudFps').hidden = false;
   }
 
-  _atualizarHud() {
-    $('hudPalavras').textContent = `${this.estado.resolvidas.size}/${this.estado.total} palavras`;
-    $('hudBarra').style.width = `${Math.round(100 * this.estado.resolvidas.size / Math.max(1, this.estado.total))}%`;
-    $('hudEstrelas').textContent = `⭐ ${this.estado.estrelas}`;
-    $('hudPontos').textContent = `${this._pontuacao().total} pts`;
-  }
 
-  _alternarMenu(forcar) {
-    const menu = $('menu');
-    const abrir = forcar ?? menu.hidden;
-    menu.hidden = !abrir;
-    if (this.controles) this.controles.ativo = !abrir && !this.painel.aberto && !this.mapa.aberto && !this.telaAvatar.aberta;
-    if (abrir) { this.audio.clique(); $('btnFecharMenu').focus(); }
-  }
 
-  _aviso(texto, ms = 2600) {
-    const el = $('aviso');
-    el.textContent = texto;
-    el.hidden = false;
-    el.classList.remove('mostrar');
-    void el.offsetWidth;
-    el.classList.add('mostrar');
-    clearTimeout(this._tAviso);
-    this._tAviso = setTimeout(() => { el.hidden = true; }, ms);
-  }
 
   // ── Loop ────────────────────────────────────────────────────
   _quadro() {

@@ -16,6 +16,7 @@ import { criarSprites, padrao, clarear, escurecer, rgba } from './sprites2d.js';
 import { Mar2D } from './mar2d.js';
 import { Explorador2D } from './explorador2d.js';
 import { Animais2D } from './animais2d.js';
+import { Rota2D } from './rota2d.js';
 
 const DOIS_PI = Math.PI * 2;
 /** Quanto a altura desloca o desenho (efeito "drone"). */
@@ -54,7 +55,10 @@ export class Cena2D {
     this.q = QUALIDADE_2D[this.nivel];
     this.reduzirMovimento = !!op.reduzirMovimento;
     this.tempo = 0;
-    this.zoom = 1;
+    this.zoom = 1;                    // zoom escolhido pelo jogador
+    this.zoomAtual = 1;               // zoom desenhado (acompanha com suavidade)
+    this.foco = null;                 // enquadramento especial (tela do explorador, festa final)
+    this.festa = null;                // festa final: { t, nome, titulo, aoTerminar }
     this.cam = { x: 0, z: 0 };
     this.ouvintes = { pousou: [], zonaAberta: [] };
     this.explorador = new Explorador2D(op.visual || {});
@@ -109,9 +113,12 @@ export class Cena2D {
     this.casasResolvidas = new Set();
     this.particulas = [];
     this.aneis = [];
+    this.festa = null; this.foco = null; this._placaFesta = null;
     this.explorador.colocarEm(this.ilha.inicio);
     this.cam.x = this.ilha.inicio.x; this.cam.z = this.ilha.inicio.z - 1.5;
     this.totemAtivo = null;
+    this.rota = new Rota2D(this.ilha.colisao);
+    this._rotaSuja = false;
     // Tufos "vivos" (balançam com o vento) e tufos pintados no fundo
     const vivos = this.reduzirMovimento || this.nivel === 'baixa' || this._aliviado ? 0 : 5;
     this.tufosVivos = vivos ? this.ilha.tufos.filter((_, i) => i % vivos === 0) : [];
@@ -163,7 +170,25 @@ export class Cena2D {
   }
   /** delta > 0 afasta, delta < 0 aproxima. */
   darZoom(delta) { this.zoom = clamp(this.zoom * (1 - delta * 0.12), 0.5, 1.7); }
-  get escala() { return this.escalaBase * this.zoom; }
+  get escala() { return this.escalaBase * this.zoomAtual; }
+
+  /**
+   * Enquadramento especial: a câmera para de seguir o explorador e mostra o ponto pedido.
+   * @param foco  { x, z, zoom, dx, dy } (dx/dy = deslocamento do centro, em fração da tela) ou null para voltar ao normal
+   */
+  enquadrar(foco) { this.foco = foco; }
+
+  /** Ponto do mundo que está sob um ponto da tela (em pixels de CSS). */
+  telaParaMundo(px, py) {
+    const f = this.foco, cx = this.largura * (0.5 + (f?.dx || 0)), cy = this.altura * (0.5 + (f?.dy || 0));
+    return { x: this.cam.x + (px - cx) / this.escala, z: this.cam.z + (py - cy) / this.escala };
+  }
+
+  /** Caminho do explorador até um ponto, desviando dos obstáculos (ou null). */
+  caminho(para, raio = 0.3) {
+    if (this._rotaSuja) { this.rota.refazer(); this._rotaSuja = false; }
+    return this.rota.caminho({ x: this.explorador.x, z: this.explorador.z }, para, raio);
+  }
 
   /** Baixa a carga quando o computador não acompanha (chamado pelo guarda de desempenho). */
   aliviar() {
@@ -207,7 +232,7 @@ export class Cena2D {
       if (animar && abertos.length) this._emitir('zonaAberta', { zona: z, totens: abertos });
     });
   }
-  _abrirTotem(t) { t.descendo = false; t.pilar = 0; t.bloqueado = false; if (t.solido) t.solido.maxY = -1; }
+  _abrirTotem(t) { t.descendo = false; t.pilar = 0; t.bloqueado = false; if (t.solido) t.solido.maxY = -1; this._rotaSuja = true; }
 
   marcarResolvido(indicePalavra) {
     const t = this.totens.find(tt => tt.palavra === indicePalavra);
@@ -224,11 +249,11 @@ export class Cena2D {
   }
 
   /** Estouro de partículas (na altura indicada). */
-  explodir(x, z, { quantidade = 12, forca = 2.2, cores = ['#E0A537', '#FBF7EF'], altura = 0.4 } = {}) {
+  explodir(x, z, { quantidade = 12, forca = 2.2, cores = ['#E0A537', '#FBF7EF'], altura = 0.4, tamanho = 1, duracao = 1 } = {}) {
     if (this.reduzirMovimento) quantidade = Math.ceil(quantidade / 3);
     for (let i = 0; i < quantidade; i++) {
       const a = Math.random() * DOIS_PI, v = forca * (0.35 + Math.random() * 0.65);
-      this.particulas.push({ x, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, h: altura, vida: 0, dur: 0.5 + Math.random() * 0.5, cor: cores[i % cores.length], tam: 0.05 + Math.random() * 0.06 });
+      this.particulas.push({ x, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, h: altura, vida: 0, dur: (0.5 + Math.random() * 0.5) * duracao, cor: cores[i % cores.length], tam: (0.05 + Math.random() * 0.06) * tamanho });
     }
   }
   anel(x, z, { raio = 1.2, dur = 0.8, cor = '#FFFFFF', larg = 0.08 } = {}) { this.aneis.push({ x, z, raio, dur, cor, larg, t: 0 }); }
@@ -284,26 +309,104 @@ export class Cena2D {
     this.aneis = this.aneis.filter(a => a.t < a.dur);
     if (this.q.nuvens) for (const n of this.ilha.nuvens) { n.x += n.vel * dt; if (n.x > 48) n.x = -48; }
 
+    // Festa final: confete sobre a cruzadinha
+    if (this.festa && !this.festa.fixa) {
+      const F = this.festa, L = this.ilha.grade.laje;
+      F.t += dt;
+      if (!this.reduzirMovimento && F.t > F.proximo && F.t < 7) {
+        F.proximo = F.t + 0.3;
+        this.explodir(L.cx + (Math.random() - 0.5) * L.larg, L.cz + (Math.random() - 0.5) * L.prof, { quantidade: 26, forca: 4.2, cores: ['#E0A537', '#FBF7EF', '#2ECC6A', '#FF7A9E', '#5BC8F5'], altura: 2.2, tamanho: 2.4, duracao: 1.8 });
+      }
+      if (F.t >= F.dur && !F.terminou) { F.terminou = true; F.aoTerminar?.(); }
+    }
+
     // Câmera segue o explorador com suavidade (e olha um pouco adiante)
-    const adiante = this.reduzirMovimento ? 0 : 0.22;
-    const ax = ex.x + ex.vx * adiante, az = ex.z + ex.vz * adiante;
-    const k = this.reduzirMovimento ? 1 : suavizar(5.5, dt);
+    const f = this.foco;
+    const adiante = this.reduzirMovimento || f ? 0 : 0.22;
+    const ax = f ? f.x : ex.x + ex.vx * adiante, az = f ? f.z : ex.z + ex.vz * adiante;
+    const k = this.reduzirMovimento ? 1 : suavizar(f ? 3.2 : 5.5, dt);
     this.cam.x += (ax - this.cam.x) * k; this.cam.z += (az - this.cam.z) * k;
+    this.zoomAtual += ((f?.zoom ?? this.zoom) - this.zoomAtual) * (this.reduzirMovimento ? 1 : suavizar(4, dt));
+  }
+
+  // ── Festa final ─────────────────────────────────────────────
+  /**
+   * A câmera sobe para mostrar a cruzadinha inteira, cai confete e aparece a placa
+   * com o nome do aluno. Com `fixa`, só deixa a placa (cruzadinha já concluída antes).
+   */
+  celebrar({ nome, titulo, aoTerminar = null, fixa = false }) {
+    const L = this.ilha.grade.laje;
+    this.festa = { t: fixa ? 99 : 0, proximo: 0, dur: this.reduzirMovimento ? 3 : 5.5, nome, titulo, aoTerminar, fixa, terminou: fixa };
+    this._placaFesta = null;
+    // Se o explorador estiver em cima do lugar da placa, dá um passo para o lado de baixo dela (fica no caminho de pedras).
+    const R = this._retanguloPlaca(), E = this.explorador;
+    if (E.x > R.x - 0.5 && E.x < R.x + R.larg + 0.5 && E.z > R.z - 0.5 && E.z < R.z + R.alt + 0.5) {
+      E.colocarEm({ x: L.cx, z: R.z + R.alt + 0.75 }, fixa ? -Math.PI / 2 : Math.PI / 2);
+    }
+    if (fixa) return;
+    const zoom = clamp(Math.min(this.largura / (L.larg + 5), this.altura / (L.prof + 7)) / this.escalaBase, 0.3, 1.1);
+    this.enquadrar({ x: L.cx, z: L.cz + 0.8, zoom });
+    this.explorador.comemorar(this.festa.dur);
+  }
+  get festaAtiva() { return !!this.festa && !this.festa.fixa && !this.festa.encerrada; }
+  /** Depois do resultado o aluno pode continuar explorando: a placa fica, a câmera volta. */
+  encerrarFesta() { if (this.festa) this.festa.encerrada = true; this.enquadrar(null); }
+
+  /** Onde fica a placa da festa (os lampiões do caminho que ficariam em cima dela não são desenhados). */
+  _retanguloPlaca() {
+    const L = this.ilha.grade.laje, larg = clamp(L.larg * 0.8, 3.2, 6.4);
+    return { x: L.cx - larg / 2, z: L.cz + L.prof / 2 + 0.25, larg, alt: larg * 0.375 };
+  }
+
+  /** Placa com o nome do aluno, no chão, junto à borda de baixo da cruzadinha. */
+  _desenharFesta(ctx, t) {
+    const F = this.festa, L = this.ilha.grade.laje;
+    const u = clamp((F.t - 0.6) / 0.9, 0, 1), e = 1 - Math.pow(1 - u, 3);
+    // Aro dourado pulsando em volta da laje
+    const pulso = 0.5 + 0.5 * Math.sin(t * 2.4);
+    ctx.strokeStyle = `rgba(255,214,110,${(0.35 + 0.35 * pulso) * e})`; ctx.lineWidth = 0.16 + 0.08 * pulso;
+    retArred(ctx, L.cx - L.larg / 2 - 0.22, L.cz - L.prof / 2 - 0.22, L.larg + 0.44, L.prof + 0.44, 0.4); ctx.stroke();
+    if (e <= 0) return;
+    if (!this._placaFesta) {
+      const el = document.createElement('canvas'); el.width = 1024; el.height = 384;
+      const g = el.getContext('2d');
+      g.fillStyle = '#161F38'; retArred(g, 8, 8, 1008, 368, 48); g.fill();
+      g.strokeStyle = '#E0A537'; g.lineWidth = 14; retArred(g, 28, 28, 968, 328, 40); g.stroke();
+      g.fillStyle = '#FBF7EF'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const sub = 'Ilha das Palavras · ' + (F.titulo || '');
+      let corpo = 52;
+      do { g.font = `600 ${corpo}px Inter, system-ui, sans-serif`; corpo -= 2; } while (g.measureText(sub).width > 880 && corpo > 26);
+      g.fillText(sub, 512, 112);
+      g.fillStyle = '#E0A537'; g.font = '700 150px Fraunces, Georgia, serif';
+      let nome = String(F.nome || '');
+      while (g.measureText(nome).width > 900 && nome.length > 3) nome = nome.slice(0, -1);
+      g.fillText(nome, 512, 245);
+      this._placaFesta = el;
+    }
+    const R = this._retanguloPlaca(), larg = R.larg * (0.7 + 0.3 * e), alt = larg * 0.375;
+    const x = L.cx - larg / 2, z = R.z;
+    ctx.globalAlpha = e * 0.35; ctx.fillStyle = '#0B1226';
+    retArred(ctx, x + SOMBRA.x * 0.14, z + SOMBRA.z * 0.14, larg, alt, 0.2); ctx.fill();
+    ctx.globalAlpha = e;
+    ctx.drawImage(this._placaFesta, x, z, larg, alt);
+    ctx.globalAlpha = 1;
   }
 
   // ── Desenho ─────────────────────────────────────────────────
   desenhar() {
     const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height, t = this.tempo;
     const k = this.escala * this.dpr;
-    const m = this._m = [k, 0, 0, k, W / 2 - this.cam.x * k, H / 2 - this.cam.z * k];
+    const cx = W * (0.5 + (this.foco?.dx || 0)), cy = H * (0.5 + (this.foco?.dy || 0));
+    const m = this._m = [k, 0, 0, k, cx - this.cam.x * k, cy - this.cam.z * k];
     ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.imageSmoothingQuality = 'medium';
-    const v = this._v = { x0: this.cam.x - W / (2 * k) - 0.5, x1: this.cam.x + W / (2 * k) + 0.5, z0: this.cam.z - H / (2 * k) - 0.5, z1: this.cam.z + H / (2 * k) + 0.5 };
+    const v = this._v = { x0: this.cam.x - cx / k - 0.5, x1: this.cam.x + (W - cx) / k + 0.5, z0: this.cam.z - cy / k - 0.5, z1: this.cam.z + (H - cy) / k + 0.5 };
     if (!this.fundo) { this._assarFundo(); this._base(); }
 
     this._chao(ctx, v, t);
     this._grade(ctx, t);
+    if (this.festa) this._desenharFesta(ctx, t);
     this._miudezas(ctx, t);
     this._sombras(ctx);
     this._baixos(ctx, t);
@@ -561,7 +664,12 @@ export class Cena2D {
     for (const a of I.arvores) if (this._visivel(a.x, a.z, 1)) { ctx.beginPath(); ctx.arc(a.x, a.z, 0.2 * a.esc, 0, DOIS_PI); ctx.fill(); }
     for (const p of I.palmeiras) if (this._visivel(p.x, p.z, 4)) this._troncoPalmeira(ctx, p);
     if (I.estacao && this._visivel(I.estacao.x, I.estacao.z, 5)) this._estacao(ctx, I.estacao, t);
-    for (const l of I.lampioes) if (this._visivel(l.x, l.z, 2)) this._lampiao(ctx, l, t);
+    const placa = this.festa && this.festa.t > 0.6 ? this._retanguloPlaca() : null;
+    for (const l of I.lampioes) {
+      if (!this._visivel(l.x, l.z, 2)) continue;
+      if (placa && l.x > placa.x - 0.4 && l.x < placa.x + placa.larg + 0.4 && l.z > placa.z - 0.4 && l.z < placa.z + placa.alt + 0.4) continue;
+      this._lampiao(ctx, l, t);
+    }
     for (const tt of this.totens) if (this._visivel(tt.x, tt.z, 3)) this._totem(ctx, tt, t);
   }
 
@@ -710,7 +818,7 @@ export class Cena2D {
     // Base de pedras
     this._carimbo(S.pedra[tt.numero % 3], bx, bz, 0.82, tt.numero);
     // Placa com o número
-    const estado = tt.bloqueado ? 'fechado' : tt.resolvido ? 'resolvido' : 'aberto';
+    const estado = tt.resolvido ? 'resolvido' : tt.bloqueado ? 'fechado' : 'aberto';
     const [nx, nz] = this._deslocar(tt.x, tt.z, alto + 1.1);
     this._carimbo(this._placaTotem(tt.numero, tt.direcao, estado), nx, nz);
     // Lampião: apagado (fechado), dourado ao chegar, verde quando resolvido
@@ -718,18 +826,18 @@ export class Cena2D {
     const lx = lx0 + 0.36, lz = lz0 - 0.36;
     ctx.strokeStyle = '#6B4526'; ctx.lineWidth = 0.05; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(nx + 0.22, nz - 0.22); ctx.lineTo(lx, lz); ctx.stroke();
-    const forca = tt.bloqueado ? 0 : tt.resolvido ? 0.8 : 0.22 + 0.78 * tt.aceso;
+    const forca = tt.resolvido ? 0.8 : tt.bloqueado ? 0 : 0.22 + 0.78 * tt.aceso;
     if (forca > 0) {
       const tremor = tt.resolvido ? 1 : 1 + 0.08 * Math.sin(t * 9 + tt.numero) * tt.aceso;
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = forca;
       this._carimbo(tt.resolvido ? S.brilhoVerde : S.brilhoOuro, lx, lz, (0.42 + 0.3 * tt.aceso) * tremor);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }
-    ctx.fillStyle = tt.bloqueado ? '#8A939B' : tt.resolvido ? '#B8FFD4' : '#FFE9B0';
+    ctx.fillStyle = tt.resolvido ? '#B8FFD4' : tt.bloqueado ? '#8A939B' : '#FFE9B0';
     ctx.beginPath(); ctx.arc(lx, lz, 0.1, 0, DOIS_PI); ctx.fill();
     ctx.strokeStyle = '#4E3018'; ctx.lineWidth = 0.03; ctx.stroke();
     // Cadeado dourado quando fechado
-    if (tt.bloqueado) {
+    if (tt.bloqueado && !tt.resolvido) {
       const cx = nx - 0.3, cz = nz + 0.3;
       ctx.fillStyle = '#161F38'; ctx.beginPath(); ctx.arc(cx, cz, 0.2, 0, DOIS_PI); ctx.fill();
       ctx.strokeStyle = '#E0A537'; ctx.lineWidth = 0.04;

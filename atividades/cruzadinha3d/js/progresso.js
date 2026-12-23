@@ -13,6 +13,8 @@ export class ArmazenamentoLocal {
     try { localStorage.setItem(this.chave, JSON.stringify(dados)); } catch { /* modo privado */ }
   }
   salvarAgora(dados) { this.salvar(dados); }
+  /** Salva e só então devolve o controle (usado antes de recarregar a página). */
+  async salvarEEsperar(dados) { this.salvar(dados); }
   limpar() { try { localStorage.removeItem(this.chave); } catch { /* ignora */ } }
   /** Resultado final: no modo demo não vai a lugar nenhum. */
   async enviarResultado() { return { ok: true, demo: true }; }
@@ -74,6 +76,13 @@ export class ArmazenamentoServidor {
     const corpo = this._corpo('progresso', { estado: dados.estado, tempoSeg: dados.tempoSeg, modo: dados.modo });
     if (navigator.sendBeacon) navigator.sendBeacon(this.api, new Blob([corpo], { type: 'application/json' }));
     else this._post('progresso', { estado: dados.estado, tempoSeg: dados.tempoSeg, modo: dados.modo }).catch(() => {});
+  }
+
+  /** Salva e espera a resposta do servidor (usado antes de recarregar a página, ao trocar de vista). */
+  async salvarEEsperar(dados) {
+    clearTimeout(this._timer); this._timer = null; this._pendente = null;
+    this._ultimoEnvio = Date.now();
+    try { await this._post('progresso', { estado: dados.estado, tempoSeg: dados.tempoSeg, modo: dados.modo }); } catch (e) { console.warn('[progresso]', e.message); }
   }
 
   limpar() {

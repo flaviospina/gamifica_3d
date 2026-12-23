@@ -8,11 +8,12 @@
 import { CONFIG } from '../config.js';
 import { lerpAngulo, suavizar } from '../util.js';
 import { clarear, escurecer } from './sprites2d.js';
+import { AVATAR_PADRAO } from '../avatar_opcoes.js';
 
 const DOIS_PI = Math.PI * 2;
 /** Visto de cima o explorador é desenhado um pouco maior, para ser fácil de achar. */
 const TAMANHO = 1.3;
-export const VISUAL_PADRAO = { roupa: '#E0A537', cabelo: '#2B1A0E', pele: '#E8B894', acessorio: 'nenhum' };
+export const VISUAL_PADRAO = AVATAR_PADRAO;
 
 export class Explorador2D {
   constructor(visual = {}) {

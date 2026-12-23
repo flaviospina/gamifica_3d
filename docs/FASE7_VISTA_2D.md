@@ -1,21 +1,111 @@
-# Ilha das Palavras 2D — Etapa 1: protótipo visual da vista de cima
+# Ilha das Palavras 2D — vista de cima
 
-Branch: `feature/ilha-das-palavras-2d` (criada a partir da versão 0.5.5 do jogo 3D, que continua intacta na branch original).
+Branch: `feature/ilha-das-palavras-2d` (a branch `claude/vibrant-davinci-3ijp0m`, do jogo 3D, não foi alterada).
+Versão do jogo nesta branch: **0.6.0**.
 
-## O que é
+## Etapa 2: jogo completo na vista de cima (concluída, aguardando aprovação)
+
+### O que mudou para o aluno
+
+- O jogo **abre primeiro na vista de cima (2D)**. Ela não baixa o motor 3D: funciona mesmo se a rede da escola bloquear `cdn.jsdelivr.net`.
+- Botão **"3D"** no alto da tela (e "Jogar em 3D" no menu) muda para o 3D. No 3D, o botão vira **"2D"** e volta para a vista de cima.
+  O 3D só é baixado nesse momento. A escolha vale enquanto a aba estiver aberta; ao abrir o jogo de novo, começa em 2D.
+- **O progresso é o mesmo nas duas vistas**: palavras, estrelas, dicas, tempo e explorador. A troca salva antes de mudar.
+- Se o 3D não abrir (sem WebGL, CDN bloqueado, placa de vídeo reiniciou), o jogo **continua na vista de cima** e avisa o motivo
+  (Menu › "Por que o 3D não abriu?").
+- Tudo do jogo 3D existe na vista de cima: explorador montável, totens numerados, painel da dica (ouvir, revelar letra, responder),
+  pilares com cadeado que descem conforme o progresso, letras que pousam e acendem, estrelas, desafio de tempo (se o professor ligou),
+  festa final com a placa do nome do aluno, tela de resultado, grade tradicional (botão 🗺️ ou tecla M), menu completo, sons e música.
+- **Andar**: W A S D / setas, joystick no toque, ou **clicar/tocar no chão ou em um totem**: o explorador acha o caminho sozinho,
+  desviando de árvores, pedras e pilares, e abre a dica ao chegar.
+- Sem punição, como antes: erro não muda nada, cair na água só devolve o explorador, tentativas ilimitadas.
+
+### Como abrir
+
+| Endereço | O que abre |
+|---|---|
+| `index.php?demo=1` | Demonstração na vista de cima (nada é gravado) |
+| `index.php?demo=1&cruzadinha=portugues` (ou `geografia`, `matematica`) | As outras ilhas |
+| `index.php?id=N` | Aluno (igual a antes; grava progresso e XP) |
+| `index.php?id=N&teste=1` | Professor testando (não grava) |
+| `...&vista=3d` ou `...&vista=2d` | Força uma das vistas |
+| `...&debug=1` | Mostra quadros por segundo |
+
+Não há SQL novo. O servidor (`api.php`) não mudou: a vista de cima envia `modo = "2d"`, que as tabelas já aceitam.
+
+### O que foi testado (navegador de teste, sem placa de vídeo)
+
+Todos estes passaram, sem nenhum erro no console:
+
+- **Fluxo completo em 2D** (1366×768): tela do explorador → clique em totem distante (caminho automático) → painel →
+  resposta incompleta (mensagem amigável, nada perdido) → resposta certa (letras no tabuleiro, 14 pts) → clique em totem com cadeado
+  (aviso "Resolva mais 5 palavras") → revelar letra → grade (M) → menu (Esc) → concluir → festa → resultado 9/9, 122 pts →
+  "Continuar explorando" → recarregar a página (9 palavras de volta, placa no lugar).
+- **Rede**: na vista de cima o jogo só acessou o próprio servidor e o Google Fonts (**nenhum pedido ao jsDelivr**).
+- **Troca de vista**: 2 palavras em 2D → 3D mostra as mesmas 2 → mais 1 no 3D → volta ao 2D com as 3.
+- **3D bloqueado**: com o jsDelivr bloqueado e `?vista=3d`, o jogo abriu na vista de cima com o aviso.
+- **3D depois da reorganização**: abre, anda, painel responde, menu, grade, festa, resultado 9/9 (125 pts), "Jogar de novo".
+- **Aluno com servidor simulado**: progresso enviado com `modo 2d` na vista de cima e `modo 3d` no 3D, token CSRF e id da atividade
+  presentes; resultado final enviado uma vez; "+118 XP" e botão "Voltar ao Gamifica" na tela de resultado.
+- **Celular (Pixel 7) e tablet (iPad)**: tela do explorador, toque em totem, painel, menu, qualidade "Baixa", "Reduzir movimento",
+  festa, resultado, "Jogar de novo".
+
+### Não testado
+
+- Aparelhos reais (celular, tablet, Chromebook) e Safari/Firefox: os testes foram em Chromium automatizado.
+- Servidor real (HostGator + banco): o modo aluno foi testado com o servidor simulado.
+- Sons: os eventos disparam, mas não há como ouvir no ambiente de teste.
+- Desempenho real: sem placa de vídeo, o teste marcou 25–60 quadros por segundo na vista de cima; em aparelhos reais deve ser maior.
+
+### Correções feitas no caminho (valem para as duas vistas nesta branch)
+
+- **"Jogar de novo" / "Recomeçar cruzadinha" não reiniciava**: ao recarregar, a saída da página regravava o progresso que tinha
+  acabado de ser apagado. Esse defeito já existe na versão 0.5.5 (branch do 3D); aqui foi corrigido.
+- **Esc com o painel aberto** fechava o painel e abria o menu ao mesmo tempo; agora só fecha o painel.
+
+### Arquivos
+
+Novos:
+`js/jogo_base.js` (regras, resultado, menu: parte comum das duas vistas), `js/vista.js` (escolha da vista),
+`js/avatar_opcoes.js`, `js/d2/jogo2d.js` (jogo na vista de cima), `js/d2/rota2d.js` (caminho automático).
+
+Alterados (jogo 3D): `index.php` (versão, botões de vista e zoom, textos de ajuda das duas vistas), `js/boot.js` (abre 2D primeiro),
+`js/main.js` (passa a usar a parte comum; mesma lógica), `js/progresso.js` (salvar e esperar antes da troca),
+`js/controles.js` (Esc), `js/personagem.js`, `js/avatar.js`, `js/progressao.js` (só mudou de onde vêm as listas e o cálculo das zonas),
+`css/d2.css`, `js/d2/cena2d.js`, `js/d2/explorador2d.js`.
+
+Removidos: `prototipo2d.html` e `js/d2/prototipo2d.js` (a página de protótipo da etapa 1; `index.php?demo=1` a substitui).
+
+### Capturas
+
+`docs/capturas/2d_06_monte_seu_explorador.jpg`, `2d_07_painel_da_dica.jpg`, `2d_08_festa_final.jpg`,
+`2d_09_celular_festa.jpg`, `2d_10_mesmo_progresso_no_3d.jpg` (e as da etapa 1: `2d_01` a `2d_05`).
+
+### Etapa 3 (próxima, depois da aprovação)
+
+Testes em aparelhos reais e passo a passo de publicação no cPanel (esta versão substitui a pasta `atividades/cruzadinha3d` atual).
+
+---
+
+## Etapa 1: protótipo visual (aprovada)
+
+A etapa 1 entregou só a aparência da ilha vista de cima, em uma página de protótipo. O texto abaixo é o registro daquela etapa;
+a página de protótipo foi removida na etapa 2.
+
+### O que é
 
 A mesma ilha da cruzadinha, vista de cima, desenhada em 2D. Não usa o motor 3D (Three.js) nem placa de vídeo: abre mesmo se a escola bloquear o endereço de onde o 3D é baixado.
 
 Esta etapa serve para **aprovar a aparência**. Ainda não é o jogo completo.
 
-## Como abrir
+### Como abria
 
 `atividades/cruzadinha3d/prototipo2d.html`
 
 - Não precisa de login nem de banco de dados, e não grava nada.
 - Opções no endereço: `?debug=1` (mostra quadros por segundo), `?qualidade=baixa|media|alta`, `?tema=ciencias|geografia|portugues|matematica`, `?cruzadinha=portugues`.
 
-## O que já aparece
+### O que já aparecia
 
 | Elemento do 3D | Na vista de cima |
 |---|---|
@@ -31,7 +121,7 @@ Esta etapa serve para **aprovar a aparência**. Ainda não é o jogo completo.
 | Cair na água | O explorador volta para a ilha, sem perder nada |
 | Quatro ilhas (uma por disciplina) | Botão "Trocar de ilha" |
 
-## O que fica para a etapa 2
+### O que ficou para a etapa 2
 
 - Painel para responder (hoje o totem só mostra a dica em um aviso; o botão "Demonstrar um acerto" simula a resposta certa).
 - Menu, ajuda, tela de resultado, desafio de tempo e escolha do avatar.
@@ -40,7 +130,7 @@ Esta etapa serve para **aprovar a aparência**. Ainda não é o jogo completo.
 - Caminho automático que desvia de obstáculos ao tocar em um totem (hoje o explorador vai em linha reta e para se algo estiver na frente).
 - O mapa em grade tradicional continua como terceira opção.
 
-## Testes feitos (navegador de teste, sem placa de vídeo)
+### Testes feitos (navegador de teste, sem placa de vídeo)
 
 - Computador 1366×768 e celular (Pixel 7, em pé e deitado): abre sem erros.
 - Nenhum arquivo é pedido ao endereço do motor 3D; só as fontes do Google.
@@ -49,13 +139,13 @@ Esta etapa serve para **aprovar a aparência**. Ainda não é o jogo completo.
 - Troca entre as quatro ilhas mantendo o que já foi resolvido.
 - Desempenho sem placa de vídeo: 30 a 55 quadros por segundo; se ficar abaixo de 24, o jogo alivia o desenho sozinho.
 
-## Não testado
+### Não testado na etapa 1
 
 - Aparelhos reais (computadores da escola, celulares e tablets de alunos).
 - Os sons foram conferidos só quanto a erros; não foram ouvidos.
 - Safari (iPhone/iPad) e Firefox.
 
-## Arquivos novos (nenhum arquivo existente foi alterado)
+### Arquivos novos (nenhum arquivo existente foi alterado)
 
 - `prototipo2d.html`, `css/d2.css`
 - `js/d2/`: `cena2d.js`, `ilha2d.js`, `sprites2d.js`, `mar2d.js`, `explorador2d.js`, `animais2d.js`, `prototipo2d.js`

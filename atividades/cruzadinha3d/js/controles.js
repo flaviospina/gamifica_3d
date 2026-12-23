@@ -55,7 +55,7 @@ export class Controles {
   _teclado() {
     const emCampo = (ev) => /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target?.tagName || '') || ev.target?.isContentEditable;
     window.addEventListener('keydown', (ev) => {
-      if (ev.code === 'Escape') { this._emitir('menu'); return; }
+      if (ev.code === 'Escape') { if (!ev.defaultPrevented) this._emitir('menu'); return; }   // um painel que já tratou o Esc não abre o menu junto
       if (emCampo(ev)) return;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.code)) ev.preventDefault();
       if (ev.repeat) return;

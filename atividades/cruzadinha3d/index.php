@@ -7,8 +7,13 @@
 //   · ?id=N             → aluno logado: carrega a atividade N, o progresso
 //                         parcial e o visual do explorador; grava via api.php
 //   · ?id=N&teste=1     → professor dono da atividade testa o jogo sem gravar
+//
+//  VISTAS
+//   O jogo abre primeiro na vista de cima (2D), que não baixa o motor 3D.
+//   O aluno pode mudar para o 3D pelo botão "3D" ou pelo menu; o progresso
+//   é o mesmo nas duas vistas. ?vista=3d ou ?vista=2d força uma delas.
 // ============================================================
-$versao = '0.5.5';               // mude para invalidar o cache dos arquivos js/css
+$versao = '0.6.0';               // mude para invalidar o cache dos arquivos js/css
 $three  = '0.186.1';             // mesma versão de js/config.js
 
 require_once __DIR__ . '/lib.php';
@@ -142,6 +147,7 @@ $descricao = 'A cruzadinha virou um mundo 3D: ande sobre o tabuleiro, encontre o
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/jogo.css?v=<?= $versao ?>">
+<link rel="stylesheet" href="css/d2.css?v=<?= $versao ?>">
 <script type="importmap">
 {
   "imports": {
@@ -161,7 +167,7 @@ $descricao = 'A cruzadinha virou um mundo 3D: ande sobre o tabuleiro, encontre o
 </div>
 </body></html>
 <?php exit; endif; ?>
-<canvas id="cena" tabindex="0" aria-label="Mundo 3D da cruzadinha"></canvas>
+<canvas id="cena" tabindex="0" aria-label="Ilha da cruzadinha"></canvas>
 
 <!-- Dados da atividade (nunca dados pessoais além do primeiro nome) -->
 <script id="dadosJogo" type="application/json"><?= json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
@@ -172,7 +178,7 @@ $descricao = 'A cruzadinha virou um mundo 3D: ande sobre o tabuleiro, encontre o
   <h1>Ilha das Palavras</h1>
   <p>Uma cruzadinha para explorar</p>
   <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10"><div id="carregamentoBarra" style="width:10%"></div></div>
-  <div id="carregamentoTexto">Carregando o motor 3D…</div>
+  <div id="carregamentoTexto">Preparando a ilha…</div>
 </div>
 
 <!-- HUD -->
@@ -184,7 +190,10 @@ $descricao = 'A cruzadinha virou um mundo 3D: ande sobre o tabuleiro, encontre o
     <div class="hud-linha"><span id="hudPalavras"></span> <span id="hudEstrelas" title="Estrelas de autonomia">⭐ 0</span> <span id="hudPontos">0 pts</span> <span id="hudTempo" hidden></span></div>
   </div>
   <div class="hud-botoes">
-    <button id="btnMapa" class="botao redondo" type="button" title="Mapa 2D (M)" aria-label="Abrir mapa 2D da cruzadinha">🗺️</button>
+    <button id="btnZoomMenos" class="botao redondo so-2d botao-zoom" type="button" title="Afastar" aria-label="Afastar a vista">−</button>
+    <button id="btnZoomMais" class="botao redondo so-2d botao-zoom" type="button" title="Aproximar" aria-label="Aproximar a vista">+</button>
+    <button id="btnVista" class="botao botao-vista" type="button" title="Trocar entre a vista de cima (2D) e o 3D" aria-label="Trocar entre a vista de cima (2D) e o 3D"><span class="so-2d">🎮 3D</span><span class="so-3d">🏝️ 2D</span></button>
+    <button id="btnMapa" class="botao redondo" type="button" title="Cruzadinha em grade (M)" aria-label="Abrir a cruzadinha em grade">🗺️</button>
     <button id="btnSom" class="botao redondo" type="button" title="Som" aria-label="Ligar ou desligar os sons" aria-pressed="true">🔊</button>
     <button id="btnMenu" class="botao" type="button" aria-haspopup="dialog">☰ Menu</button>
   </div>
@@ -195,16 +204,18 @@ $descricao = 'A cruzadinha virou um mundo 3D: ande sobre o tabuleiro, encontre o
 <div id="contextoPerdido" class="sobreposicao" role="alertdialog" aria-modal="true" aria-labelledby="contextoTitulo" hidden>
   <div class="painel">
     <h2 id="contextoTitulo">O 3D parou por um instante 🛠️</h2>
-    <p>A placa de vídeo do computador reiniciou e o navegador não devolveu o 3D. Seu progresso está salvo. Você pode recarregar (o jogo volta em uma qualidade mais leve) ou continuar no mapa 2D, com a mesma pontuação.</p>
+    <p>A placa de vídeo do computador reiniciou e o navegador não devolveu o 3D. Seu progresso está salvo. Você pode recarregar (o jogo volta em uma qualidade mais leve) ou continuar na vista de cima (2D), com a mesma pontuação.</p>
     <div class="acoes">
       <button id="btnContextoRecarregar" class="botao" type="button">🔄 Recarregar o 3D</button>
-      <a id="btnContexto2d" class="botao secundario" href="#">🗺️ Continuar no mapa 2D</a>
+      <a id="btnContexto2d" class="botao secundario" href="#">🏝️ Continuar na vista de cima</a>
     </div>
   </div>
 </div>
 <div id="hudAjuda" class="hud">
-  <kbd>W A S D</kbd> ou setas: andar · <kbd>Espaço</kbd>: pular · <kbd>E</kbd>: totem<br>
-  arraste o mouse: girar · roda: zoom · <kbd>M</kbd>: mapa 2D · <kbd>Esc</kbd>: menu
+  <span class="so-3d"><kbd>W A S D</kbd> ou setas: andar · <kbd>Espaço</kbd>: pular · <kbd>E</kbd>: totem<br>
+  arraste o mouse: girar · roda: zoom · <kbd>M</kbd>: grade · <kbd>Esc</kbd>: menu</span>
+  <span class="so-2d"><kbd>W A S D</kbd> ou setas: andar · <kbd>E</kbd>: totem · clique no chão ou no totem: ir até lá<br>
+  roda do mouse: zoom · <kbd>M</kbd>: grade · <kbd>Esc</kbd>: menu</span>
 </div>
 <div id="hudFps" hidden>— fps</div>
 
@@ -274,7 +285,8 @@ $descricao = 'A cruzadinha virou um mundo 3D: ande sobre o tabuleiro, encontre o
     <div class="menu-colunas">
       <div>
         <h3>Jogo</h3>
-        <button id="btnMenuMapa" class="botao secundario largo" type="button">🗺️ Mapa 2D da cruzadinha</button>
+        <button id="btnTrocarVista" class="botao secundario largo" type="button"><span class="so-2d">🎮 Jogar em 3D</span><span class="so-3d">🏝️ Jogar na vista de cima (2D)</span></button>
+        <button id="btnMenuMapa" class="botao secundario largo" type="button">🗺️ Cruzadinha em grade</button>
         <button id="btnMenuAvatar" class="botao secundario largo" type="button">🧑 Mudar meu explorador</button>
         <button id="btnComoJogar" class="botao secundario largo" type="button">❓ Como jogar</button>
         <button id="btnVoltarInicio" class="botao secundario largo" type="button">🏝️ Voltar ao início da ilha</button>
@@ -305,13 +317,17 @@ $descricao = 'A cruzadinha virou um mundo 3D: ande sobre o tabuleiro, encontre o
   <div class="painel">
     <h2 id="ajudaTitulo">Como jogar</h2>
     <ol class="ajuda-lista">
-      <li><b>Explore a ilha.</b> No computador: <kbd>W A S D</kbd> ou setas para andar, <kbd>Espaço</kbd> para pular, arraste o mouse para girar a câmera. No celular: joystick e botões.</li>
-      <li><b>Encontre os totens numerados.</b> Chegue perto, aperte <kbd>E</kbd> (ou toque em "Ver") e leia a dica. Pode ouvir a dica em voz alta.</li>
-      <li><b>Digite a resposta</b> nas casinhas e aperte <kbd>Enter</kbd>. Acertou? As letras caem do céu no tabuleiro!</li>
+      <li class="so-3d"><b>Explore a ilha.</b> No computador: <kbd>W A S D</kbd> ou setas para andar, <kbd>Espaço</kbd> para pular, arraste o mouse para girar a câmera. No celular: joystick e botões.</li>
+      <li class="so-2d"><b>Explore a ilha.</b> No computador: <kbd>W A S D</kbd> ou setas para andar, ou clique no chão para ir até lá. No celular: joystick ou toque no chão.</li>
+      <li class="so-3d"><b>Encontre os totens numerados.</b> Chegue perto, aperte <kbd>E</kbd> (ou toque em "Ver") e leia a dica. Pode ouvir a dica em voz alta.</li>
+      <li class="so-2d"><b>Encontre os totens numerados.</b> Clique ou toque em um totem e o explorador vai até ele. Ou chegue perto e aperte <kbd>E</kbd> (ou toque em "Ver"). Pode ouvir a dica em voz alta.</li>
+      <li><b>Digite a resposta</b> nas casinhas e aperte <kbd>Enter</kbd>. Acertou? As letras vão para o tabuleiro!</li>
       <li><b>Errou? Sem problema.</b> Nada é perdido. As letras na posição certa ficam douradas para ajudar.</li>
       <li><b>Precisa de ajuda?</b> "Revelar uma letra" sempre funciona e não tira pontos. Resolver sem dica ganha uma ⭐ extra.</li>
-      <li><b>Abra caminhos.</b> Alguns totens ficam no alto de pilares: resolva palavras e eles descem.</li>
-      <li><b>Prefere a cruzadinha de sempre?</b> O mapa 2D (<kbd>M</kbd>) mostra a grade tradicional, clicável, com a mesma pontuação.</li>
+      <li><b>Abra caminhos.</b> Alguns totens ficam no alto de pilares, com cadeado: resolva palavras e eles descem.</li>
+      <li><b>Prefere a cruzadinha de sempre?</b> O botão 🗺️ (<kbd>M</kbd>) mostra a grade tradicional, clicável, com a mesma pontuação.</li>
+      <li class="so-2d"><b>Quer ver a ilha em 3D?</b> Use o botão "3D" ou o menu. Seu progresso continua o mesmo.</li>
+      <li class="so-3d"><b>Ficou pesado?</b> O botão "2D" volta para a ilha vista de cima, mais leve. Seu progresso continua o mesmo.</li>
     </ol>
     <div class="acoes"><button id="btnFecharAjuda" class="botao" type="button">Entendi!</button></div>
   </div>
@@ -335,7 +351,7 @@ $descricao = 'A cruzadinha virou um mundo 3D: ande sobre o tabuleiro, encontre o
   <div class="painel painel-mapa">
     <div class="dica-cabecalho">
       <h2 id="mapaTitulo">Mapa da cruzadinha</h2>
-      <button id="btnFecharMapa" class="botao secundario mini" type="button">Voltar ao 3D ✕</button>
+      <button id="btnFecharMapa" class="botao secundario mini" type="button">Voltar à ilha ✕</button>
     </div>
     <p class="mapa-ajuda">Clique em uma casa ou em uma pista para responder. Setas movem entre as casas; <kbd>Enter</kbd> abre.</p>
     <div class="mapa-corpo">

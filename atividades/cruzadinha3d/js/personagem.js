@@ -6,16 +6,10 @@ import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { clamp, lerp, lerpAngulo, suavizar } from './util.js';
 import { materialSuave, caixaArredondada, fundirMalhas } from './temas/pecas.js';
+import { OPCOES_AVATAR, AVATAR_PADRAO } from './avatar_opcoes.js';
 
-/** Opções de personalização (fase 4 mostra a tela; aqui já funciona). */
-export const OPCOES_AVATAR = {
-  roupa:     ['#E0A537', '#286456', '#3B7DD8', '#D8553B', '#8E5BD8', '#2BB5A0'],
-  cabelo:    ['#2B1A0E', '#6B3E1E', '#C98A3C', '#E8D27A', '#8A8A8A', '#D84B8E'],
-  pele:      ['#F6D3B5', '#E8B894', '#C68E63', '#8D5A3B', '#5C3A25'],
-  acessorio: ['nenhum', 'chapeu', 'oculos', 'mochila'],
-};
-
-export const AVATAR_PADRAO = { roupa: '#E0A537', cabelo: '#2B1A0E', pele: '#E8B894', acessorio: 'nenhum' };
+// As opções de visual ficam em avatar_opcoes.js (sem Three.js), para a vista de cima usar as mesmas.
+export { OPCOES_AVATAR, AVATAR_PADRAO };
 
 export class Personagem {
   constructor(scene, visual = {}) {

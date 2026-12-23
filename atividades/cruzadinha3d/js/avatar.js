@@ -3,7 +3,7 @@
 //  (cor da roupa, do cabelo, tom de pele e acessório).
 //  A escolha é salva localmente; a fase 5 grava no perfil do aluno.
 // ============================================================
-import { OPCOES_AVATAR, AVATAR_PADRAO } from './personagem.js';
+import { OPCOES_AVATAR, AVATAR_PADRAO } from './avatar_opcoes.js';
 import { prefs } from './util.js';
 
 const ROTULOS = {

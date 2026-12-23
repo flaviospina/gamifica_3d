@@ -8,20 +8,12 @@ import * as THREE from 'three';
 import { materialSuave } from './temas/pecas.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Texturas } from './texturas.js';
+import { calcularZonas } from './zonas.js';
 
 const ALTURA_PILAR = 2.3;
 
-/** Divide as palavras (por número) em zonas e define quantas resolvidas liberam cada uma. */
-export function calcularZonas(totalPalavras) {
-  const n = totalPalavras;
-  if (n <= 3) return { tamanhos: [n], limiares: [0] };
-  const z1 = Math.ceil(n / 3) + 1;
-  const z2 = Math.min(n - z1, Math.ceil(n / 3));
-  const z3 = n - z1 - z2;
-  const tamanhos = z3 > 0 ? [z1, z2, z3] : [z1, z2];
-  const limiares = tamanhos.map((_, k) => k === 0 ? 0 : Math.ceil(n * k / 3));
-  return { tamanhos, limiares };
-}
+// A regra das zonas fica em zonas.js (sem Three.js): é a mesma na vista 3D, na vista de cima e no mapa.
+export { calcularZonas };
 
 export class Progressao {
   constructor({ scene, mundo, estado, colisao, cores }) {

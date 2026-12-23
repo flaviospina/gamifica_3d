@@ -1,35 +1,37 @@
 /* ============================================================
-   css/d2.css — Ajustes da vista de cima (2D)
+   css/d2.css — Vista de cima (2D) e troca de vista 2D/3D
    Complementa css/jogo.css (mesma paleta e mesmos componentes).
    ============================================================ */
+
+/* Textos e botões que só valem em uma das vistas */
+body:not(.vista-2d) .so-2d { display: none !important; }
+body.vista-2d .so-3d { display: none !important; }
+
 body.vista-2d #cena { cursor: pointer; background: #1F6FB8; }
 
 /* Na vista de cima não há pulo: o botão "Ver" ocupa o canto */
+body.vista-2d #btnPular { display: none; }
 body.vista-2d #btnInteragir { right: 26px; bottom: 36px; background: var(--dourado); }
 
-.selo-prototipo {
-  background: var(--dourado); color: var(--navy); font-weight: 700; font-size: 12px; letter-spacing: .02em;
-  padding: 6px 12px; border-radius: 99px; box-shadow: 0 4px 14px rgba(0,0,0,.2); white-space: nowrap;
+/* Botão de troca de vista e botões de zoom */
+.botao-vista { padding: 10px 12px; font-weight: 700; white-space: nowrap; }
+.botao-zoom { font-weight: 700; }
+body.toque .botao-zoom { display: none !important; }   /* no toque, o zoom é com dois dedos */
+
+/* Tela do explorador: esconde a ajuda de teclado para não disputar espaço */
+body.vista-2d.avatar-aberto #hudAjuda, body.vista-2d.avatar-aberto #dicaInteracao { display: none; }
+
+@media (max-width: 900px) {
+  .botao-zoom { display: none !important; }
 }
-body.vista-2d .botao.redondo { font-weight: 700; }
-
-#barraPrototipo { left: 14px; bottom: 14px; display: flex; gap: 8px; flex-wrap: wrap; max-width: min(620px, calc(100vw - 28px)); }
-#barraPrototipo .botao { font-size: 14px; padding: 10px 14px; }
-body.toque #barraPrototipo { top: 118px; bottom: auto; flex-direction: column; align-items: flex-start; }
-body.toque #barraPrototipo .botao { font-size: 13px; padding: 8px 12px; }
-
 @media (max-width: 600px) {
-  .selo-prototipo { display: none; }
-  body.vista-2d .hud-botoes { gap: 6px; }
-  body.vista-2d .botao.redondo { width: 40px; height: 40px; }
+  .botao-vista { display: none; }                      /* no celular a troca de vista fica no menu */
 }
 @media (prefers-reduced-motion: reduce) {
   #dicaInteracao { animation: none; }
 }
 
-/* Medidor de desempenho (?debug=1): fica acima dos botões, sem cobri-los */
-body.vista-2d #hudFps { left: 14px; bottom: 70px; pointer-events: none; }
-body.toque.vista-2d #hudFps { bottom: auto; top: 86px; }
-
-/* Telas estreitas: a ajuda de teclado dá lugar aos botões */
-@media (max-width: 1150px) { body.vista-2d #hudAjuda { display: none; } }
+/* Celular: o aviso desce para não cobrir o cartão do título */
+@media (max-width: 600px) {
+  body.vista-2d #aviso { top: 176px; }
+}
