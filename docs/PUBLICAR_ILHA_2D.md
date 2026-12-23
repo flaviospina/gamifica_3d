@@ -45,7 +45,7 @@ Troque `SEU-DOMINIO` pelo endereço do Gamifica.
 | 3 | Responder uma palavra | As letras aparecem no tabuleiro, toca o som de acerto, sobem os pontos |
 | 4 | Clicar no botão **3D** | A ilha abre em 3D com a mesma palavra já resolvida |
 | 5 | Clicar no botão **2D** | Volta para a vista de cima, com o mesmo progresso |
-| 6 | Abrir `.../diagnostico.php` logado como administrador | Tudo com ✅ |
+| 6 | Abrir `.../diagnostico.php` logado como professor, coordenador ou administrador (qualquer um dos três serve) | Tudo com ✅ |
 | 7 | Como **professor**, abrir uma atividade de cruzadinha → **Testar o jogo** | Abre em 2D; ao terminar, avisa que nada foi gravado |
 | 8 | Como **aluno**, abrir a missão, resolver duas palavras, fechar a aba e abrir de novo | As duas palavras continuam resolvidas |
 | 9 | Como aluno, terminar a cruzadinha | Festa com a placa do nome, tela de resultado com "+X XP novos creditados", XP aparece no Gamifica |
@@ -73,5 +73,5 @@ Apague a pasta `cruzadinha3d_0.5.5` do servidor.
 | `index.php?demo=1&cruzadinha=portugues` | Demonstração (Português) |
 | `index.php?demo=1&vista=3d` | Demonstração abrindo direto no 3D |
 | `index.php?demo=1&debug=1` | Mostra os quadros por segundo no canto |
-| `diagnostico.php` | Confere tabelas e integração (administrador) |
+| `diagnostico.php` | Confere tabelas e integração (professor, coordenador ou administrador) |
 | `diagnostico3d.html` | Confere se o aparelho consegue rodar o 3D |
