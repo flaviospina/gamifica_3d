@@ -93,7 +93,7 @@ $concluiram = count(array_filter($alunos, fn($r) => $total && (int)($r['palavras
       <td><?= (int)($r['dicas_total'] ?? 0) ?></td>
       <td>⭐ <?= (int)($r['estrelas'] ?? 0) ?></td>
       <td style="font-weight:800;color:#286456;"><?= (int)$r['melhor_xp'] ?> XP</td>
-      <td><?= $r['modo'] === '2d' ? '🗺️ Mapa 2D' : ($r['modo'] === '3d' ? '🏝️ 3D' : '—') ?></td>
+      <td><?= $r['modo'] === '2d' ? '<span title="Ilha vista de cima ou cruzadinha em grade">🗺️ 2D</span>' : ($r['modo'] === '3d' ? '🎮 3D' : '—') ?></td>
       <td><?= $situacao ?></td>
     </tr>
     <?php endforeach; ?>

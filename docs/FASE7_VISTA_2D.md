@@ -3,7 +3,7 @@
 Branch: `feature/ilha-das-palavras-2d` (a branch `claude/vibrant-davinci-3ijp0m`, do jogo 3D, não foi alterada).
 Versão do jogo nesta branch: **0.6.0**.
 
-## Etapa 2: jogo completo na vista de cima (concluída, aguardando aprovação)
+## Etapa 2: jogo completo na vista de cima (aprovada)
 
 ### O que mudou para o aluno
 
@@ -25,7 +25,7 @@ Versão do jogo nesta branch: **0.6.0**.
 | Endereço | O que abre |
 |---|---|
 | `index.php?demo=1` | Demonstração na vista de cima (nada é gravado) |
-| `index.php?demo=1&cruzadinha=portugues` (ou `geografia`, `matematica`) | As outras ilhas |
+| `index.php?demo=1&cruzadinha=portugues` | Demonstração da Ilha-Biblioteca (as ilhas de Geografia e Matemática aparecem nas atividades cadastradas com esses temas) |
 | `index.php?id=N` | Aluno (igual a antes; grava progresso e XP) |
 | `index.php?id=N&teste=1` | Professor testando (não grava) |
 | `...&vista=3d` ou `...&vista=2d` | Força uma das vistas |
@@ -81,9 +81,36 @@ Removidos: `prototipo2d.html` e `js/d2/prototipo2d.js` (a página de protótipo 
 `docs/capturas/2d_06_monte_seu_explorador.jpg`, `2d_07_painel_da_dica.jpg`, `2d_08_festa_final.jpg`,
 `2d_09_celular_festa.jpg`, `2d_10_mesmo_progresso_no_3d.jpg` (e as da etapa 1: `2d_01` a `2d_05`).
 
-### Etapa 3 (próxima, depois da aprovação)
+## Etapa 3: testes finais e publicação (concluída)
 
-Testes em aparelhos reais e passo a passo de publicação no cPanel (esta versão substitui a pasta `atividades/cruzadinha3d` atual).
+Passo a passo de publicação e roteiro de teste em aparelhos reais: **`docs/PUBLICAR_ILHA_2D.md`**.
+
+### Testes automatizados desta etapa (todos passaram, sem erros no console)
+
+| Teste | Resultado |
+|---|---|
+| Regras de segurança do servidor (a mesma CSP do `.htaccess`, aplicada no teste) | 2D completo até o resultado; 3D abre |
+| As quatro ilhas (Ciências, Geografia, Português, Matemática) | Tema certo, partida completa, 125 pts |
+| Caminho automático | Do início até cada totem, de cada totem de volta e até a praia: sempre achou caminho, nas quatro ilhas |
+| Seis tamanhos de tela (1366×768, 1920×1080, 1024×600, celular deitado 740×360, celular pequeno 360×640, tablet em pé) | Nada sobreposto; botões do explorador, do painel e do menu sempre ao alcance |
+| Google Fonts bloqueado | Abre em 1,7 s com a fonte padrão do aparelho |
+| Navegador sem WebGL | Joga em 2D; ao pedir o 3D, volta para a vista de cima com o aviso e o progresso |
+| Desafio de tempo ligado | Relógio no alto, bônus +10, total 135, resultado enviado uma vez |
+| Professor testando (`teste=1`) | Nada enviado ao servidor; aviso "nada foi gravado" |
+| Atividade fora do prazo | Aviso ao abrir e na tela de resultado |
+| Sessão longa (2 min andando, clicando, zoom, 8 quedas na água) | Sem erros; memória estável (10 MB → 10 MB) |
+
+### Ajustes feitos nesta etapa
+
+- Tela do explorador em celulares pequenos e celular deitado: os botões "Surpresa" e "Começar a explorar" ficam sempre à vista
+  (antes era preciso rolar a lista).
+- Relatório do professor: a coluna "Modo" mostra "🗺️ 2D" (vista de cima ou grade) e "🎮 3D".
+
+### Continua não testado (depende de aparelhos e do servidor reais)
+
+- Celular, tablet e Chromebook de verdade; Safari (iPhone/iPad) e Firefox.
+- HostGator com o banco: gravação do progresso, crédito de XP e relatório. O roteiro em `docs/PUBLICAR_ILHA_2D.md` cobre esses pontos.
+- Sons.
 
 ---
 

@@ -35,3 +35,20 @@ body.vista-2d.avatar-aberto #hudAjuda, body.vista-2d.avatar-aberto #dicaInteraca
 @media (max-width: 600px) {
   body.vista-2d #aviso { top: 176px; }
 }
+
+/* Tela do explorador em telas pequenas: os botões "Surpresa" e "Começar a explorar"
+   ficam sempre à vista, sem precisar rolar a lista de opções. */
+@media (max-width: 640px), (max-height: 520px) {
+  .painel-avatar .acoes {
+    position: sticky; bottom: -24px; z-index: 2; margin: 0 -6px -24px; padding: 12px 6px 24px;
+    background: linear-gradient(180deg, rgba(251,247,239,0) 0, var(--papel) 14px);
+  }
+}
+/* Celular deitado: menos altura, então a tela do explorador fica mais compacta */
+@media (max-height: 520px) {
+  .painel-avatar { max-height: 94vh; }
+  .painel-avatar .res-sub { display: none; }
+  .painel-avatar h2 { font-size: 20px; margin-bottom: 8px; }
+  .painel-avatar .av-grupo { margin-bottom: 8px; }
+  .painel-avatar .av-opcao:not(.texto) { width: 34px; height: 34px; }
+}
